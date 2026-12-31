@@ -14,9 +14,9 @@ const BEAKS = {
   open: `<path d="M52 62Q34 68 24 82q14 6 32-8z" fill="#F08A24" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 66q-10 3-17 11 9 1 18-6z" fill="#FF7F9C"/><path d="M50 46Q26 40 11 52q-1 8 8 8 20 3 33 4z" fill="#FFA63D" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`,
 };
 
-const HAT = `<path d="M60 29L94-22 108 34Q84 18 60 29z" fill="#8FD3F4" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
-  <g fill="#FFE27A"><circle cx="90" cy="-2" r="3.4"/><circle cx="84" cy="12" r="3.4"/><circle cx="97" cy="14" r="3.4"/><circle cx="74" cy="20" r="3"/></g>
-  <circle cx="94" cy="-22" r="8.5" fill="#FF8FB3" stroke="${INK}" stroke-width="3"/>`;
+const HAT = `<path d="M57 31L86-22 101 34Q79 17 57 31z" fill="#8FD3F4" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+  <g fill="#FFE27A"><circle cx="84" cy="-3" r="3.4"/><circle cx="77" cy="11" r="3.4"/><circle cx="90" cy="13" r="3.4"/><circle cx="69" cy="21" r="2.8"/></g>
+  <circle cx="86" cy="-22" r="8.5" fill="#FF8FB3" stroke="${INK}" stroke-width="3"/>`;
 
 const SHAPE = `<path d="M148 140q28-6 40-28 6 34-20 52z"/><ellipse cx="124" cy="158" rx="55" ry="41"/><path d="M53 66C66 92 74 118 70 150L140 122C116 116 104 92 106 58z"/><circle cx="78" cy="52" r="29"/>`;
 
