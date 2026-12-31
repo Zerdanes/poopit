@@ -163,6 +163,15 @@ test('écarte les données importées invalides', () => {
   assert.equal(s.categories.length, 0);
 });
 
+test('garde les boutons rapides personnalisés, sauvegarde comprise', () => {
+  assert.equal(clean({}).quick, null);
+  assert.deepEqual(clean({ quick: [] }).quick, []);
+  const mine = clean({ quick: [{ text: 'Coca', emoji: '🥤' }, { text: ' ' }, null, { text: 'Kiwi' }] });
+  assert.deepEqual(mine.quick, [{ text: 'Coca', emoji: '🥤' }, { text: 'Kiwi', emoji: '✨' }]);
+  assert.deepEqual(merge(clean({}), mine).quick, mine.quick);
+  assert.deepEqual(merge(mine, clean({})).quick, mine.quick);
+});
+
 test('importer deux fois la même sauvegarde ne crée pas de doublon', () => {
   const a = clean({ entries: [{ id: 'a', type: 'meal', at: 5, meal: 'diner', text: 'riz' }] });
   assert.equal(merge(merge(a, a), a).entries.length, 1);

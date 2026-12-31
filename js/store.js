@@ -3,7 +3,7 @@
 const KEY = 'poopit.v1';
 const DAY = 86400e3;
 
-const empty = () => ({ version: 1, entries: [], foods: [], categories: [], symptoms: [], settings: { windowHours: 24 }, firstUse: Date.now(), lastBackup: null });
+const empty = () => ({ version: 1, entries: [], foods: [], categories: [], symptoms: [], quick: null, settings: { windowHours: 24 }, firstUse: Date.now(), lastBackup: null });
 
 const isColor = (c) => /^#[0-9a-f]{6}$/i.test(c);
 const isText = (t) => typeof t === 'string';
@@ -24,6 +24,7 @@ export function clean(raw) {
     foods: list(raw.foods).filter((f) => isText(f.name) && f.name.trim() && Array.isArray(f.cats)).map((f) => ({ name: text(f.name, 80), cats: f.cats.filter(isText), tip: text(f.tip, 300) })),
     categories: list(raw.categories).filter((c) => isText(c.id) && isText(c.name) && isColor(c.color)).map((c) => ({ id: text(c.id, 80), name: text(c.name, 40), color: c.color, removed: c.removed === true })),
     symptoms: list(raw.symptoms).filter((s) => isText(s.id) && isText(s.name)).map((s) => ({ id: text(s.id, 80), name: text(s.name, 40), emoji: text(s.emoji, 16) || '✨', removed: s.removed === true })),
+    quick: Array.isArray(raw.quick) ? list(raw.quick).filter((q) => isText(q.text) && q.text.trim()).slice(0, 4).map((q) => ({ text: text(q.text, 80), emoji: text(q.emoji, 16) || '✨' })) : null,
     settings: { windowHours: [6, 24, 48].includes(raw.settings?.windowHours) ? raw.settings.windowHours : 24 },
     firstUse: Number.isFinite(raw.firstUse) ? raw.firstUse : base.firstUse,
     lastBackup: Number.isFinite(raw.lastBackup) ? raw.lastBackup : null,
@@ -39,6 +40,7 @@ export function merge(current, imported) {
     foods: union(current.foods, imported.foods, (f) => f.name.toLowerCase()),
     categories: union(current.categories, imported.categories, (c) => c.id),
     symptoms: union(current.symptoms, imported.symptoms, (s) => s.id),
+    quick: imported.quick ?? current.quick,
     firstUse: Math.min(current.firstUse, imported.firstUse),
   };
 }

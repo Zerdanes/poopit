@@ -1,5 +1,5 @@
 // État courant de l'app : données enregistrées, listes complètes (base + ajouts) et calculs dérivés.
-import { CATEGORIES, FOODS, MEALS, SYMPTOMS } from './data.js';
+import { CATEGORIES, FOODS, MEALS, QUICK, SYMPTOMS } from './data.js';
 import { buildIndex, detect, foodKey, foodsIn } from './detect.js';
 import { correlate } from './stats.js';
 import { load, newId, save } from './store.js';
@@ -31,6 +31,8 @@ export const allCategories = () => [...categories.values()].filter((c) => !c.rem
 export const category = (id) => categories.get(id);
 export const allSymptoms = () => [...symptoms.values()].filter((s) => !s.removed);
 export const symptom = (id) => symptoms.get(id) ?? { id, name: 'Symptôme supprimé', emoji: '❔' };
+/** Boutons rapides de l'accueil, personnalisés ou de départ. */
+export const quickButtons = () => state.quick ?? QUICK;
 export const meal = (id) => MEALS.find((m) => m.id === id) ?? MEALS.at(-1);
 export const foodIndex = () => index;
 

@@ -1,12 +1,12 @@
 // Pages de l'app. Chaque vue remplit `root` et renvoie ce que la goose dit en arrivant.
-import { MEALS, NEUTRAL, NEUTRAL_MEALS, QUICK } from './data.js';
+import { MEALS, NEUTRAL, NEUTRAL_MEALS } from './data.js';
 import { foodKey, suggest } from './detect.js';
 import { gooseSvg, say, setMood } from './goose.js';
 import { buildReport, LEVELS } from './report.js';
-import { categorySheet, dot, foodSheet, highlighted, mealDots, mealSheet, newSymptomSheet, symptomSheet } from './sheets.js';
+import { categorySheet, dot, foodSheet, highlighted, mealDots, mealSheet, newSymptomSheet, quickSheet, symptomSheet } from './sheets.js';
 import { MIN_MEALS, suspects, wellTolerated } from './stats.js';
 import {
-  addEntry, allCategories, allFoods, allSymptoms, analysis, category, commit, effectOf, foodIndex, foodsOf, meal, meals, refresh, removeEntry, segments, state, symptom, symptomEntries, updateEntry, upsert, usage,
+  addEntry, allCategories, allFoods, allSymptoms, analysis, category, commit, effectOf, foodIndex, foodsOf, meal, meals, quickButtons, refresh, removeEntry, segments, state, symptom, symptomEntries, updateEntry, upsert, usage,
 } from './state.js';
 import { clean, merge, needsBackup } from './store.js';
 import { ADVICE, FACTS, GREETINGS, HOME_PHRASES, HOUR_PHRASES, MEAL_REACTIONS, MEAL_SAVED, NEUTRAL_REACTIONS, SYMPTOM_ADVICE } from './texts.js';
@@ -52,7 +52,7 @@ export function home(root) {
       <a class="tile peach" href="#/repas"><span class="emoji">🍽️</span><span><strong>Repas</strong><small>Noter ce que je mange</small></span></a>
       <a class="tile pink" href="#/symptomes"><span class="emoji">💩</span><span><strong>Symptômes</strong><small>Un appui et c'est noté</small></span></a>
     </nav>
-    <h2 class="small-title">Noté en un appui</h2>
+    <div class="title-row"><h2 class="small-title">Noté en un appui</h2><button type="button" class="link" id="edit-quick">Modifier</button></div>
     <div class="quick"></div>
     <div class="row"><a class="secondary" href="#/historique">📖 Historique</a><a class="secondary" href="#/correlations">🔍 Corrélations</a></div>`;
   const poke = root.querySelector('#poke');
@@ -63,18 +63,21 @@ export function home(root) {
   root.querySelector('#backup')?.addEventListener('click', exportBackup);
   const quick = root.querySelector('.quick');
   const drawQuick = () => {
-    quick.innerHTML = QUICK.map((q) => {
+    const list = quickButtons();
+    quick.style.setProperty('--columns', Math.max(1, list.length));
+    quick.innerHTML = list.map((q) => {
       const n = meals().filter((m) => m.meal === 'rapide' && m.text === q.text && isToday(m.at)).length;
       return `<button type="button" data-quick="${esc(q.text)}"><span class="emoji">${q.emoji}</span>${esc(q.text)}${n ? `<b class="count" aria-label="${n} aujourd'hui">${n}</b>` : ''}</button>`;
     }).join('');
   };
   drawQuick();
+  root.querySelector('#edit-quick').addEventListener('click', () => quickSheet(drawQuick));
   quick.addEventListener('click', (e) => {
     const text = e.target.closest('[data-quick]')?.dataset.quick;
     if (!text) return;
     const entry = addEntry({ type: 'meal', meal: 'rapide', text });
     drawQuick();
-    root.querySelector('#phrase').textContent = effectOf(foodsOf(text)[0]);
+    root.querySelector('#phrase').textContent = foodsOf(text).length ? effectOf(foodsOf(text)[0]) : 'C\'est noté !';
     toast(`${text} à ${time(entry.at)}`, { Annuler: () => { removeEntry(entry.id); drawQuick(); }, "Changer l'heure": () => go(`repas/${entry.id}`) });
   });
 }

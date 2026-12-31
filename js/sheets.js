@@ -1,8 +1,9 @@
 // Panneaux partagés : fiche d'un aliment, d'une catégorie, d'un symptôme, d'un repas passé.
-import { foodKey } from './detect.js';
+import { MAX_QUICK } from './data.js';
+import { foodKey, suggest } from './detect.js';
 import { newId } from './store.js';
 import {
-  addEntry, allCategories, allFoods, analysis, catNames, category, colorsOf, commit, effectOf, foodIndex, foodsOf, meal, refresh, removeEntry, saveFoods, segments, state, symptom, updateEntry, upsert,
+  addEntry, allCategories, allFoods, analysis, catNames, category, colorsOf, commit, effectOf, foodIndex, foodsOf, meal, quickButtons, refresh, removeEntry, saveFoods, segments, state, symptom, updateEntry, upsert, usage,
 } from './state.js';
 import { cap, closeTooltip, esc, nb, paint, plural, shortDate, sheet, time, toast, toField, tooltip } from './ui.js';
 
@@ -165,6 +166,75 @@ export function newSymptomSheet() {
     upsert('symptoms', { id: `perso-${newId()}`, name, emoji, removed: false });
     dialog.close();
     refresh();
+  });
+}
+
+const FOOD_EMOJIS = ['☕', '🍵', '🌿', '💧', '🥤', '🍷', '🍺', '🚬', '🥛', '🧀', '🥖', '🍚', '🍎', '🍌', '🥕', '🥗', '🥚', '🍗', '🐟', '🥜', '🫘', '🌶️', '🍫', '🍪', '🍬', '💊'];
+/** Dessin proposé d'office selon la première catégorie reconnue. */
+const EMOJI_OF = { cigarette: '🚬', alcool: '🍷', cafeine: '☕', epice: '🌶️', viande: '🍗', poisson: '🐟', oeuf: '🥚', legumineuse: '🫘', cru: '🥗', fruit: '🍎', legume: '🥕', sucre: '🍬', laitier: '🧀', gluten: '🥖', feculent: '🍚', gras: '🥜' };
+
+/** Choix de l'aliment et du dessin d'un bouton rapide. `done` est appelée après chaque changement. */
+function quickButtonSheet(position, done) {
+  const current = quickButtons()[position];
+  let emoji = current?.emoji;
+  const dialog = sheet(`<h2>${current ? 'Changer ce bouton' : 'Nouveau bouton'}</h2>
+    <form class="stack"><label>Aliment ou boisson<input name="name" maxlength="80" required value="${esc(current?.text ?? '')}" placeholder="Ex. Chocolat noir" autocomplete="off"></label>
+    <div class="chips" id="quick-found" aria-label="Propositions"></div>
+    <fieldset><legend>Petit dessin</legend><div class="swatches">${FOOD_EMOJIS.map((x) => `<button type="button" class="swatch emoji" data-emoji="${x}">${x}</button>`).join('')}</div></fieldset>
+    <button class="primary">Enregistrer</button>${current ? '<button type="button" class="danger" data-remove>Retirer ce bouton</button>' : ''}</form>`);
+  const input = dialog.querySelector('input');
+  const store = (change) => {
+    const list = [...quickButtons()];
+    list.splice(position, 1, ...change);
+    commit({ quick: list });
+    dialog.close();
+    done();
+  };
+  const guess = () => {
+    const [food] = foodsOf(input.value);
+    if (!food) return '✨';
+    return EMOJI_OF[Object.keys(EMOJI_OF).find((c) => food.cats.includes(c))] ?? '💧';
+  };
+  let chosen = Boolean(emoji); // un dessin choisi à la main n'est plus remplacé
+  const mark = () => dialog.querySelectorAll('[data-emoji]').forEach((b) => b.classList.toggle('on', b.dataset.emoji === (emoji ?? guess())));
+  const draw = () => {
+    if (!chosen) emoji = guess();
+    const found = suggest(input.value, foodIndex(), usage()).filter((s) => s.label.toLowerCase() !== input.value.trim().toLowerCase());
+    dialog.querySelector('#quick-found').innerHTML = found.map((s) => `<button type="button" class="chip toggle" data-name="${esc(cap(s.label))}">${dot(foodsOf(s.label)[0] ?? { cats: [] })}${esc(cap(s.label))}</button>`).join('');
+    mark();
+  };
+  draw();
+  input.addEventListener('input', () => { chosen = false; draw(); });
+  dialog.addEventListener('click', (e) => {
+    const data = e.target.closest('button')?.dataset ?? {};
+    if (data.emoji) { emoji = data.emoji; chosen = true; mark(); }
+    if (data.name) { input.value = data.name; chosen = false; draw(); }
+    if ('remove' in data) store([]);
+  });
+  dialog.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = cap(input.value.trim());
+    if (!foodKey(name)) return;
+    store([{ text: name, emoji }]);
+    if (!foodsOf(name).length) foodSheet(name, done); // inconnu : on demande ses catégories
+  });
+}
+
+/** Personnalisation des boutons « Noté en un appui ». */
+export function quickSheet(done) {
+  const dialog = sheet('<h2>Mes boutons en un appui</h2><p class="hint">Touche un bouton pour le remplacer ou le retirer. Ce qui est déjà noté ne change pas.</p><div class="list" id="quick-list"></div>');
+  const draw = () => {
+    const list = quickButtons();
+    dialog.querySelector('#quick-list').innerHTML = list.map((q, i) => `<button type="button" class="line" data-slot="${i}"><span class="emoji">${esc(q.emoji)}</span><span><strong>${esc(q.text)}</strong></span><small>Modifier</small></button>`).join('')
+      + (list.length < MAX_QUICK ? `<button type="button" class="secondary" data-slot="${list.length}">+ Ajouter un bouton</button>` : '')
+      + (state.quick ? '<button type="button" class="secondary" data-reset>Remettre les boutons de départ</button>' : '');
+    done();
+  };
+  draw();
+  dialog.addEventListener('click', (e) => {
+    const data = e.target.closest('button')?.dataset ?? {};
+    if (data.slot) quickButtonSheet(Number(data.slot), draw);
+    if ('reset' in data) { commit({ quick: null }); draw(); }
   });
 }
 

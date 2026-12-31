@@ -151,7 +151,11 @@ fieldset .segmented { margin-top: 6px; }
 .pink { background: var(--pink); }
 
 .quick, .symptoms, .meal-choice { display: grid; gap: 10px; }
-.quick { grid-template-columns: repeat(4, 1fr); }
+.quick { grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); }
+.quick button { overflow-wrap: anywhere; }
+.quick:empty { display: none; }
+.title-row { display: flex; align-items: center; justify-content: space-between; margin: -8px 0; }
+.link { min-height: 44px; padding: 0 6px; font-size: .92rem; font-weight: 700; color: var(--accent); background: none; border: 0; }
 .symptoms { grid-template-columns: 1fr 1fr; }
 .meal-choice { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; }
 .quick button, .symptoms button, .meal-choice button {

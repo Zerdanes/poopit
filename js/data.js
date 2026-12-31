@@ -43,7 +43,8 @@ export const MEALS = [
   { id: 'rapide', name: 'Hors repas', emoji: '⚡' },
 ];
 
-/** Boutons rapides de l'accueil. */
+/** Boutons rapides de l'accueil, tant qu'ils n'ont pas été personnalisés. */
+export const MAX_QUICK = 4;
 export const QUICK = [
   { text: 'Thé', emoji: '🍵' },
   { text: 'Tisane', emoji: '🌿' },
