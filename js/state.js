@@ -1,6 +1,6 @@
 // État courant de l'app : données enregistrées, listes complètes (base + ajouts) et calculs dérivés.
 import { CATEGORIES, FOODS, MEALS, SYMPTOMS } from './data.js';
-import { buildIndex, detect, foodsIn } from './detect.js';
+import { buildIndex, detect, foodKey, foodsIn } from './detect.js';
 import { correlate } from './stats.js';
 import { load, newId, save } from './store.js';
 import { nb, toast } from './ui.js';
@@ -45,6 +45,15 @@ export const segments = (text) => detect(text, index).map((s) => (s.food ? { ...
 export function foodsOf(text) {
   if (!foodCache.has(text)) foodCache.set(text, foodsIn(text, index).map(live));
   return foodCache.get(text);
+}
+
+/** Tous les aliments connus, une fois chacun, par ordre alphabétique. */
+export const allFoods = () => [...new Map([...index.byKey.values()].map((f) => [f.id, live(f)])).values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+
+/** Enregistre le classement personnel d'un ou plusieurs aliments `{ name, cats }`. */
+export function saveFoods(list) {
+  const keys = new Set(list.map((f) => foodKey(f.name)));
+  commit((s) => ({ foods: [...s.foods.filter((f) => !keys.has(foodKey(f.name))), ...list.map((f) => ({ tip: '', ...f }))] }));
 }
 
 /** Catégories les plus souvent gênantes d'abord : c'est leur effet qu'on montre pour un plat sans conseil propre. */

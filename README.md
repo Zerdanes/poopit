@@ -2,8 +2,8 @@
 
 Web app iPhone pour noter ses repas et ses symptômes, et repérer ce que le ventre n'aime pas. Une goose donne des conseils.
 
-- **Où commencer** : repas doux, assiette à composer, effets possibles de plus de 600 aliments.
-- **Repas** : saisie libre avec propositions ; les aliments et les plats sont reconnus et colorés par catégorie. Un mot inconnu se classe d'un appui et reste en mémoire.
+- **Où commencer** : repas doux, assiette à composer, effets possibles de plus de 750 aliments.
+- **Repas** : saisie libre avec propositions ; les aliments et les plats sont reconnus et colorés par catégorie. Un mot inconnu se classe d'un appui et reste en mémoire. Aliments et catégories s'ajoutent aussi depuis les réglages.
 - **Symptômes** : un appui note l'heure, autant de fois que nécessaire.
 - **Historique** : par jour, avec pastilles de couleur et export PDF.
 - **Corrélations** : part des repas suivis d'un symptôme avec et sans chaque aliment, dans les 6, 24 ou 48 h.
@@ -27,7 +27,9 @@ python -m http.server 8000    # puis http://localhost:8000
 
 | Fichier | Rôle |
 | --- | --- |
-| `js/data.js` | catégories, aliments, plats décomposés, repas doux, phrases de la goose |
+| `js/data.js` | catégories, aliments, plats décomposés, repas doux |
+| `js/tips.js` | conseil propre à chaque aliment |
+| `js/texts.js` | phrases de la goose et conseils généraux |
 | `js/detect.js` | reconnaissance des aliments dans un texte |
 | `js/stats.js` | rapprochements aliments / symptômes |
 | `js/store.js` | enregistrement, sauvegarde et restauration |

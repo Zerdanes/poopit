@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATEGORIES, FOODS, NEUTRAL, NEUTRAL_MEALS, QUICK } from '../js/data.js';
+import { CATEGORIES, FOODS, NEUTRAL, NEUTRAL_MEALS, QUICK, SYMPTOMS } from '../js/data.js';
+import { TIPS } from '../js/tips.js';
+import { MEAL_REACTIONS, SYMPTOM_ADVICE } from '../js/texts.js';
 import { buildIndex, detect, foodKey, foodsIn, suggest } from '../js/detect.js';
 import { correlate, suspects, wellTolerated } from '../js/stats.js';
 import { clean, load, merge, needsBackup, save } from '../js/store.js';
@@ -22,6 +24,18 @@ test('chaque nom et synonyme de la base mène au bon aliment', () => {
 
 test('garde le nom saisi pour l\'affichage', () => {
   assert.equal(foodsIn('chocolat chaud', index)[0].label, 'chocolat chaud');
+});
+
+test('chaque conseil et chaque réplique se rattache à un élément existant', () => {
+  const known = new Set(FOODS.flatMap((f) => f.names));
+  assert.deepEqual(Object.values(TIPS).flatMap((t) => Object.keys(t)).filter((n) => !known.has(n)), []);
+  for (const s of SYMPTOMS) assert.ok(SYMPTOM_ADVICE[s.id]?.length, s.id);
+  for (const c of Object.keys(MEAL_REACTIONS)) assert.ok(CATEGORIES.some((x) => x.id === c), c);
+});
+
+test('un mot de lieu ou de liaison n\'est pas pris pour un aliment', () => {
+  assert.deepEqual(names('un verre au bar au lieu de dîner'), []);
+  assert.deepEqual(names('mes pâtes et ses frites chez moi'), ['pâtes', 'frites']);
 });
 
 test('décompose les plats demandés', () => {
@@ -72,6 +86,7 @@ test('signale les mots inconnus et les retient une fois classés', () => {
 test('un classement personnel remplace celui de base, synonymes compris', () => {
   const taught = buildIndex(FOODS, [{ name: 'fromage', cats: ['laitier'] }]);
   assert.deepEqual(cats('fromages', taught), ['laitier']);
+  assert.deepEqual(cats('plateau de fromages', taught), ['laitier']);
 });
 
 test('les segments redonnent exactement le texte saisi', () => {

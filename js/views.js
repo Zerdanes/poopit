@@ -1,14 +1,15 @@
 // Pages de l'app. Chaque vue remplit `root` et renvoie ce que la goose dit en arrivant.
-import { ADVICE, HOME_PHRASES, MEALS, NEUTRAL, NEUTRAL_MEALS, NEUTRAL_REACTIONS, QUICK } from './data.js';
+import { MEALS, NEUTRAL, NEUTRAL_MEALS, QUICK } from './data.js';
 import { foodKey, suggest } from './detect.js';
-import { gooseSvg, say } from './goose.js';
+import { gooseSvg, say, setMood } from './goose.js';
 import { buildReport, LEVELS } from './report.js';
 import { categorySheet, dot, foodSheet, highlighted, mealDots, mealSheet, newSymptomSheet, symptomSheet } from './sheets.js';
 import { MIN_MEALS, suspects, wellTolerated } from './stats.js';
 import {
-  addEntry, allCategories, allSymptoms, analysis, category, commit, effectOf, foodIndex, foodsOf, meal, meals, refresh, removeEntry, segments, state, symptom, symptomEntries, updateEntry, upsert, usage,
+  addEntry, allCategories, allFoods, allSymptoms, analysis, category, commit, effectOf, foodIndex, foodsOf, meal, meals, refresh, removeEntry, segments, state, symptom, symptomEntries, updateEntry, upsert, usage,
 } from './state.js';
 import { clean, merge, needsBackup } from './store.js';
+import { ADVICE, FACTS, GREETINGS, HOME_PHRASES, HOUR_PHRASES, MEAL_REACTIONS, MEAL_SAVED, NEUTRAL_REACTIONS, SYMPTOM_ADVICE } from './texts.js';
 import { cap, dayKey, esc, longDate, nb, paint, pick, plural, shareFile, sheet, shortDate, time, toast, toField } from './ui.js';
 
 const DAY = 86400e3;
@@ -23,6 +24,17 @@ function mealForNow() {
   return 'collation';
 }
 
+function hourPhrases() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 11) return HOUR_PHRASES.matin;
+  if (h >= 11 && h < 14) return HOUR_PHRASES.midi;
+  if (h >= 14 && h < 18) return HOUR_PHRASES.apresmidi;
+  return h >= 18 && h < 23 ? HOUR_PHRASES.soir : HOUR_PHRASES.nuit;
+}
+
+/** Petit mot de la goose : moment de la journée, tendresse, conseil ou anecdote. */
+export const chat = () => pick(pick([hourPhrases(), HOME_PHRASES, HOME_PHRASES, ADVICE, FACTS]));
+
 async function exportBackup() {
   const done = await shareFile(JSON.stringify(state), `poopit-sauvegarde-${dayKey(Date.now())}.json`, 'application/json');
   if (done) { commit({ lastBackup: Date.now() }); toast('Sauvegarde créée. Garde-la dans Fichiers ou iCloud.'); refresh(); }
@@ -32,7 +44,7 @@ async function exportBackup() {
 
 export function home(root) {
   const backup = needsBackup(state);
-  root.innerHTML = `<section class="hello"><div class="bubble big"><strong>Coucou pookie</strong><span id="phrase">${esc(nb(backup ? 'Ça fait un moment : on met tes données à l\'abri ?' : pick(HOME_PHRASES)))}</span>
+  root.innerHTML = `<section class="hello"><div class="bubble big"><strong>Coucou pookie</strong><span id="phrase">${esc(nb(backup ? 'Ça fait un moment : on met tes données à l\'abri ?' : pick(Math.random() < 0.4 ? hourPhrases() : HOME_PHRASES)))}</span>
       ${backup ? '<button type="button" class="primary small" id="backup">Sauvegarder</button>' : ''}</div>
       <button type="button" class="goose-button big" id="poke" aria-label="Faire parler la goose">${gooseSvg('happy')}</button></section>
     <nav class="main-buttons">
@@ -41,23 +53,30 @@ export function home(root) {
       <a class="tile pink" href="#/symptomes"><span class="emoji">💩</span><span><strong>Symptômes</strong><small>Un appui et c'est noté</small></span></a>
     </nav>
     <h2 class="small-title">Noté en un appui</h2>
-    <div class="quick">${QUICK.map((q) => {
-    const n = meals().filter((m) => m.meal === 'rapide' && m.text === q.text && isToday(m.at)).length;
-    return `<button type="button" data-quick="${esc(q.text)}"><span class="emoji">${q.emoji}</span>${esc(q.text)}${n ? `<b class="count" aria-label="${n} aujourd'hui">${n}</b>` : ''}</button>`;
-  }).join('')}</div>
+    <div class="quick"></div>
     <div class="row"><a class="secondary" href="#/historique">📖 Historique</a><a class="secondary" href="#/correlations">🔍 Corrélations</a></div>`;
   const poke = root.querySelector('#poke');
   poke.onclick = () => {
-    root.querySelector('#phrase').textContent = nb(pick(Math.random() < 0.4 ? ADVICE : HOME_PHRASES));
-    poke.innerHTML = gooseSvg(pick(['honk', 'happy', 'normal']));
+    root.querySelector('#phrase').textContent = nb(chat());
+    setMood(poke.firstElementChild, pick(['honk', 'happy', 'normal']));
   };
   root.querySelector('#backup')?.addEventListener('click', exportBackup);
-  root.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
-    const entry = addEntry({ type: 'meal', meal: 'rapide', text: b.dataset.quick });
-    refresh();
-    document.querySelector('#phrase').textContent = effectOf(foodsOf(entry.text)[0]);
-    toast(`${b.dataset.quick} à ${time(entry.at)}`, { Annuler: () => { removeEntry(entry.id); refresh(); }, "Changer l'heure": () => go(`repas/${entry.id}`) });
-  }));
+  const quick = root.querySelector('.quick');
+  const drawQuick = () => {
+    quick.innerHTML = QUICK.map((q) => {
+      const n = meals().filter((m) => m.meal === 'rapide' && m.text === q.text && isToday(m.at)).length;
+      return `<button type="button" data-quick="${esc(q.text)}"><span class="emoji">${q.emoji}</span>${esc(q.text)}${n ? `<b class="count" aria-label="${n} aujourd'hui">${n}</b>` : ''}</button>`;
+    }).join('');
+  };
+  drawQuick();
+  quick.addEventListener('click', (e) => {
+    const text = e.target.closest('[data-quick]')?.dataset.quick;
+    if (!text) return;
+    const entry = addEntry({ type: 'meal', meal: 'rapide', text });
+    drawQuick();
+    root.querySelector('#phrase').textContent = effectOf(foodsOf(text)[0]);
+    toast(`${text} à ${time(entry.at)}`, { Annuler: () => { removeEntry(entry.id); drawQuick(); }, "Changer l'heure": () => go(`repas/${entry.id}`) });
+  });
 }
 
 // ---------- Où commencer
@@ -114,18 +133,22 @@ function composer(panel) {
 }
 
 function encyclopedia(panel) {
-  const unique = [...new Map([...foodIndex().byKey.values()].map((f) => [f.id, f])).values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  const unique = allFoods();
   const badge = { soft: '<span class="badge soft">Doux</span>', watch: '<span class="badge watch">À surveiller</span>' };
-  panel.innerHTML = `<label class="search">Chercher un aliment<input type="search" id="q" placeholder="Ex. lentilles, galette des rois…" autocomplete="off"></label><div class="list" id="results"></div>`;
+  panel.innerHTML = `<label class="search">Chercher un aliment<input type="search" id="q" placeholder="Ex. lentilles, galette des rois…" autocomplete="off"></label><div class="list" id="results"></div><button type="button" class="secondary" id="add-food">+ Ajouter un aliment</button>`;
   const draw = () => {
     const q = foodKey(panel.querySelector('#q').value);
     const list = q ? unique.filter((f) => f.names.some((n) => foodKey(n).includes(q))) : unique.filter((f) => f.level === 'soft');
     panel.querySelector('#results').innerHTML = `<h3>${q ? plural(list.length, 'résultat') : 'Les doux de la goose'}</h3>${list.slice(0, 60).map((f) => `<button type="button" class="line" data-food="${esc(f.name)}">${dot(foodsOf(f.name)[0] ?? { cats: [] })}<span><strong>${esc(cap(f.name))}</strong><small>${esc(effectOf(f))}</small></span>${badge[f.level] ?? ''}</button>`).join('')
-      || `<p>Je ne connais pas encore.</p><button type="button" class="secondary" data-food="${esc(panel.querySelector('#q').value)}">L'ajouter</button>`}`;
+      || '<p>Je ne connais pas encore. Ajoute-le juste en dessous !</p>'}`;
   };
   draw();
   panel.querySelector('#q').addEventListener('input', draw);
-  panel.addEventListener('click', (e) => { const f = e.target.closest('[data-food]')?.dataset.food; if (f) foodSheet(f, refresh); });
+  panel.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-food]')?.dataset.food;
+    if (f) foodSheet(f);
+    if (e.target.id === 'add-food') foodSheet(foodsOf(panel.querySelector('#q').value).length ? '' : panel.querySelector('#q').value.trim());
+  });
 }
 
 // ---------- Repas
@@ -238,12 +261,18 @@ export function mealForm(root, id) {
       const entry = { type: 'meal', meal: form.meal, text: form.text.trim().replace(/[\s,;]+$/, ''), at };
       if (existing) updateEntry(id, entry); else { addEntry(entry); setDraft({ text: '', at: null, meal: null }); }
       const foods = foodsOf(entry.text);
-      const message = foods.length && foods.every((f) => f.level === 'soft') ? pick(NEUTRAL_REACTIONS) : `${meal(form.meal).name} noté ! Je surveille ton ventre.`;
+      const message = mealReaction(foods);
       go('historique');
       setTimeout(() => say(message, 'honk'), 60);
     }
   };
-  return existing ? 'On corrige ? Personne ne saura rien.' : pick(['Raconte-moi tout, même les frites volées.', 'Écris comme tu parles, je reconnais les plats.', 'Miam ! C\'était quoi ?']);
+  return pick(existing ? GREETINGS.modifier : GREETINGS.repas);
+}
+
+function mealReaction(foods) {
+  if (foods.length && foods.every((f) => f.level === 'soft')) return pick(NEUTRAL_REACTIONS);
+  const notable = Object.keys(MEAL_REACTIONS).find((c) => foods.some((f) => f.cats.includes(c)));
+  return pick([...(MEAL_REACTIONS[notable] ?? []), ...MEAL_SAVED]);
 }
 
 // ---------- Symptômes
@@ -267,11 +296,11 @@ export function symptoms(root) {
       refresh();
       document.querySelector(`[data-symptom="${CSS.escape(s.id)}"]`)?.classList.add('just');
       if (s.id !== 'autre') toast(`${s.name} à ${time(entry.at)}`, { Annuler: () => { removeEntry(entry.id); refresh(); }, Préciser: () => symptomSheet(entry.id) });
-      say(s.advice ?? 'C\'est noté. Prends soin de toi, pookie.', 'worried');
+      say(pick(SYMPTOM_ADVICE[s.id] ?? SYMPTOM_ADVICE.perso), 'worried');
       if (s.id === 'autre') symptomSheet(entry.id);
     }
   };
-  return 'Oh non, le ventre fait des siennes ? Dis-moi tout.';
+  return pick(GREETINGS.symptomes);
 }
 
 const symptomLine = (e) => {
@@ -302,7 +331,7 @@ export function history(root) {
     if (b.dataset.entry) symptomSheet(b.dataset.entry);
     if (b.dataset.openMeal) mealSheet(b.dataset.openMeal);
   };
-  return entries.length ? 'Touche une pastille pour voir quel aliment se cache derrière.' : 'C\'est tout vide ici. On commence par un repas ?';
+  return pick(entries.length ? GREETINGS.historique : GREETINGS.vide);
 }
 
 const mealLine = (e) => {
@@ -377,7 +406,7 @@ export function correlations(root) {
   root.querySelector('#symptom').onchange = (e) => { statsSymptom = e.target.value; refresh(); };
   root.querySelector('#compare')?.addEventListener('change', (e) => { compared = e.target.value; refresh(); });
   const [top] = suspects(pairs, 'cat');
-  return top ? `Mmh… je garde un œil sur : ${nameOf(top).toLowerCase()}.` : 'Sherlonk Holmes enquête. Continue de tout noter !';
+  return top ? `Mmh… je garde un œil sur : ${nameOf(top).toLowerCase()}.` : pick(GREETINGS.correlations);
 }
 
 // ---------- Réglages
@@ -387,14 +416,15 @@ export function settings(root) {
   root.innerHTML = `<section class="card"><h2>Sauvegarde</h2><p>Tes données restent uniquement sur ce téléphone. Supprimer l'app les efface : garde une copie.</p>
       <p class="hint">${state.lastBackup ? `Dernière sauvegarde : ${longDate(state.lastBackup)}` : 'Aucune sauvegarde pour le moment.'}</p>
       <div class="row"><button type="button" class="primary" id="export">Sauvegarder</button><label class="secondary file">Restaurer<input type="file" id="import" accept=".json,application/json"></label></div></section>
-    <section class="card"><h2>Catégories</h2><p class="hint">Touche une catégorie pour changer son nom ou sa couleur.</p><div class="chips">${allCategories().map((c) => `<button type="button" class="chip toggle" data-cat="${esc(c.id)}"><span class="dot" style="${paint([c.color])}"></span>${esc(c.name)}</button>`).join('')}<button type="button" class="chip toggle new" id="new-cat">+ Ajouter</button></div></section>
-    <section class="card"><h2>Mes aliments</h2>${state.foods.length ? `<div class="chips">${state.foods.map((f) => `<button type="button" class="chip toggle" data-food="${esc(f.name)}">${dot(foodsOf(f.name)[0] ?? { cats: [] })}${esc(cap(f.name))}</button>`).join('')}</div>` : '<p class="hint">Les aliments que tu classes toi-même apparaîtront ici.</p>'}</section>
+    <section class="card"><h2>Catégories</h2><p class="hint">Touche une catégorie pour changer son nom, sa couleur ou ses aliments.</p><div class="chips">${allCategories().map((c) => `<button type="button" class="chip toggle" data-cat="${esc(c.id)}"><span class="dot" style="${paint([c.color])}"></span>${esc(c.name)}</button>`).join('')}<button type="button" class="chip toggle new" id="new-cat">+ Ajouter</button></div></section>
+    <section class="card"><h2>Mes aliments</h2>${state.foods.length ? '' : '<p class="hint">Les aliments que tu ajoutes ou reclasses apparaîtront ici.</p>'}<div class="chips">${state.foods.map((f) => `<button type="button" class="chip toggle" data-food="${esc(f.name)}">${dot(foodsOf(f.name)[0] ?? { cats: [] })}${esc(cap(f.name))}</button>`).join('')}<button type="button" class="chip toggle new" id="new-food">+ Ajouter un aliment</button></div></section>
     <section class="card"><h2>Mes symptômes</h2><div class="chips">${own.map((s) => `<button type="button" class="chip toggle" data-drop="${esc(s.id)}" aria-label="Supprimer ${esc(s.name)}">${esc(s.emoji)} ${esc(s.name)} ✕</button>`).join('')}<button type="button" class="chip toggle new" id="new-symptom">+ Ajouter</button></div></section>`;
   root.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'export') exportBackup();
     if (b.id === 'new-cat') categorySheet();
+    if (b.id === 'new-food') foodSheet();
     if (b.id === 'new-symptom') newSymptomSheet();
     if (b.dataset.cat) categorySheet(category(b.dataset.cat));
     if (b.dataset.food) foodSheet(b.dataset.food);
@@ -417,5 +447,5 @@ export function settings(root) {
       toast('Ce fichier n\'est pas une sauvegarde Poopit.');
     }
   });
-  return 'Ici, c\'est les coulisses. Pense à la sauvegarde !';
+  return pick(GREETINGS.reglages);
 }

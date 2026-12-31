@@ -1,5 +1,4 @@
 // Démarrage et navigation entre les pages.
-import { ADVICE } from './data.js';
 import { hideGoose, placeGoose, say } from './goose.js';
 import { closeTooltip, pick } from './ui.js';
 import * as views from './views.js';
@@ -27,8 +26,9 @@ function render(arriving) {
     document.querySelector('.toast')?.remove();
   }
 
-  // La goose est mise à l'abri avant de vider la page qui la contient
-  document.body.append(document.getElementById('goose'));
+  // La goose est mise à l'abri si la page qu'on vide la contient
+  const goose = document.getElementById('goose');
+  if (page.contains(goose)) document.body.append(goose);
   const root = document.createElement('div');
   root.className = `page page-${name || 'accueil'}`;
   page.replaceChildren(root);
@@ -38,7 +38,7 @@ function render(arriving) {
 
   const greeting = view(root, id && decodeURIComponent(id));
   if (isHome) hideGoose();
-  else placeGoose(root.querySelector('#goose-slot'), () => say(pick(ADVICE), pick(['happy', 'honk', 'normal'])));
+  else placeGoose(root.querySelector('#goose-slot'), () => say(views.chat(), pick(['happy', 'honk', 'normal'])), arriving);
   if (arriving) {
     scrollTo(0, 0);
     if (!isHome && greeting) say(greeting);

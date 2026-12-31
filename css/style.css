@@ -151,7 +151,7 @@ fieldset .segmented { margin-top: 6px; }
 .pink { background: var(--pink); }
 
 .quick, .symptoms, .meal-choice { display: grid; gap: 10px; }
-.quick { grid-template-columns: repeat(3, 1fr); }
+.quick { grid-template-columns: repeat(4, 1fr); }
 .symptoms { grid-template-columns: 1fr 1fr; }
 .meal-choice { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; }
 .quick button, .symptoms button, .meal-choice button {
@@ -205,12 +205,25 @@ fieldset .segmented { margin-top: 6px; }
 .without { background: #a99990; }
 
 /* Goose en bas d'écran ou dans la page */
-.goose-dock { display: flex; align-items: flex-end; justify-content: flex-end; gap: 12px; }
-.goose-dock .goose-button { width: 78px; }
-.goose-dock .bubble { margin-bottom: 14px; font-size: .93rem; }
-.goose-dock.floating { position: fixed; z-index: 4; right: max(10px, calc(50vw - 270px)); bottom: calc(env(safe-area-inset-bottom) + 6px); max-width: min(340px, calc(100vw - 20px)); pointer-events: none; }
-.goose-dock.floating > * { pointer-events: auto; }
-.goose-dock.floating .bubble { box-shadow: 0 4px 18px rgb(80 50 40 / 22%); }
+.goose-dock .goose-button { width: 78px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.goose-dock .bubble { font-size: .93rem; }
+.goose-dock.inline .walker { display: flex; align-items: flex-end; justify-content: flex-end; gap: 12px; }
+.goose-dock.inline .bubble { left: auto !important; margin-bottom: 14px; }
+.goose-dock.floating { position: fixed; z-index: 4; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 4px); height: 0; }
+.goose-dock.floating .walker { position: absolute; left: 0; bottom: 0; width: 78px; will-change: transform; }
+.goose-dock.floating .goose-button { display: block; touch-action: none; cursor: grab; }
+.goose-dock.floating .bubble { position: absolute; bottom: calc(100% + 8px); width: max-content; max-width: min(290px, calc(100vw - 20px)); box-shadow: 0 4px 18px rgb(80 50 40 / 22%); pointer-events: none; }
+.goose-dock.floating .bubble.under { bottom: auto; top: calc(100% + 8px); }
+.goose-dock.floating .bubble::after { right: auto; bottom: -9px; left: calc(var(--tail, 50%) - 10px); border: 10px solid transparent; border-top-color: var(--card); border-bottom: 0; }
+.goose-dock.floating .bubble.under::after { bottom: auto; top: -9px; border: 10px solid transparent; border-bottom-color: var(--card); border-top: 0; }
+.goose-button.right svg { transform: scaleX(-1); }
+.held .goose-body { animation: honk .3s ease-in-out infinite; }
+.held .goose-wing { animation: flap .16s ease-in-out infinite alternate; }
+.walking .goose-body { animation: waddle .56s ease-in-out infinite; }
+.walking .foot-a { animation: step .56s ease-in-out infinite; }
+.walking .foot-b { animation: step .56s ease-in-out -.28s infinite; }
+@keyframes waddle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-2px); } }
+@keyframes step { 0%, 50%, 100% { transform: none; } 25% { transform: translate(-7px, -7px); } }
 .goose-body { transform-origin: 120px 200px; animation: sway 3.4s ease-in-out infinite; }
 .goose-honk .goose-body { animation: honk .45s ease-in-out 3; }
 .goose-wing { transform-origin: 112px 150px; }
@@ -233,6 +246,7 @@ fieldset .segmented { margin-top: 6px; }
 .sheet details form { margin-top: 12px; }
 @keyframes rise { from { transform: translateY(40%); } }
 
+#food-list { margin-top: 10px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .swatch { width: 44px; height: 44px; padding: 0; border: 2px solid var(--line); border-radius: 14px; }
 .swatch.on { outline: 3px solid var(--ink); outline-offset: 2px; }

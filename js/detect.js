@@ -1,16 +1,32 @@
 // Reconnaissance des aliments dans un texte libre. Logique pure, sans accès à la page.
 
+/** Ramène un mot à sa forme comparable : minuscules, sans accent, au singulier. */
+export function stem(word) {
+  const w = word.toLowerCase().normalize('NFC');
+  if (/^p[aâ]t[é]s?$/.test(w)) return 'patee'; // pâté, à ne pas confondre avec pâte(s)
+  if (/^glacé(e?s?)$/.test(w)) return 'glacee';
+  const plain = w.replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return plain.length > 3 ? plain.replace(/[sx]$/, '') : plain;
+}
+
+const words = (list) => new Set(list.split(/\s+/).map(stem));
+
 /** Mots de liaison, retirés avant comparaison. */
-const GRAMMAR = new Set(['de', 'du', 'des', 'd', 'l', 'la', 'le', 'les', 'un', 'une', 'au', 'aux', 'a', 'en', 'mon', 'ma', 'me', 'son', 'sa', 'ce', 'cette', 'j', 'ai', 'mange', 'bu', 'pris', 'of']);
+const GRAMMAR = words("de du des d l la le les un une au aux a en mon ma mes ton ta tes son sa ses ce cet cette ces j ai on mangé bu pris c était of");
 
 /** Mots qui séparent deux aliments. */
-const BREAKS = new Set(['et', 'avec', 'pui', 'plu', 'ou', 'puis', 'plus', 'dan', 'sur', 'sous', 'pour', 'pendant', 'apre', 'avant']);
+const BREAKS = words('et avec puis plus ou dans sur sous pour pendant après avant chez');
 
 /** Mots de quantité ou de cuisson : jamais signalés comme inconnus. */
-const IGNORED = new Set(`petit petite grand grande gros grosse bol verre tasse tranche morceau assiette part portion bout boite cuillere cuilleres poignee
-  paquet canette bouteille demi moitie quart peu beaucoup trop tre bien tout toute reste maison bio frai fraiche chaud chaude froid froide grille grillee
-  roti rotie vapeur poele poelee mixe mixee rape rapee nature leger legere entier entiere rouge blanc blanche vert verte noir noire deux troi quatre
-  cinq six g kg ml cl fait bon bonne super encore juste rien four apero sauce cuit cuite cuisson filet pave`.split(/\s+/));
+const IGNORED = words(`petit petite grand grande gros grosse mini bol verre tasse tranche morceau assiette part portion bout boîte cuillère cuillères poignée
+  paquet canette bouteille barquette bâtonnet brochette pot demi moitié quart peu beaucoup trop très bien tout toute reste maison bio frais fraîche chaud chaude froid froide
+  grillé grillée rôti rôtie vapeur poêle poêlé poêlée mixé mixée râpé râpée nature léger légère entier entière rouge blanc blanche vert verte noir noire jaune rose brun doré
+  deux trois quatre cinq six sept huit neuf dix kg ml cl fait bon bonne super encore juste rien four apéro apéritif sauce cuit cuite cuisson filet pavé
+  sauté sautée braisé braisée farci farcie fondu fondue séché séchée mariné marinée émincé émincée effiloché haché hachée fumé fumée confit confite pressé pressée écrasé
+  acidulé salé salée vanille cocotte papillote branche vache concentré instantané instantanée aromatisé râpés surgelé allégé light zéro artisanal campagne campagnard campagnarde traditionnel
+  créole suédois suédoise viennois viennoise basque landais landaise pâtissier normand bretonne breton auvergnat auvergnate toulouse strasbourg paris italien italienne grec grecque
+  espagnol espagnole indien indienne marocain marocaine libanais libanaise mexicain mexicaine chinois chinoise japonais japonaise thaï coréen coréenne américain wok smash
+  plat menu entrée dessert repas goûter midi soir matin restaurant resto cantine moelleux croustillant crémeux moulu poudre surprise crocodile`);
 
 /** Mots qui ajoutent ou retirent une catégorie à l'aliment qui précède. */
 const MODIFIERS = {
@@ -23,15 +39,6 @@ const MODIFIERS = {
   vegetarien: { remove: ['viande', 'poisson'] }, vegetarienne: { remove: ['viande', 'poisson'] },
   vegan: { remove: ['viande', 'poisson', 'laitier', 'oeuf'] }, vegetal: { remove: ['viande', 'laitier'] }, vegetale: { remove: ['viande', 'laitier'] },
 };
-
-/** Ramène un mot à sa forme comparable : minuscules, sans accent, au singulier. */
-export function stem(word) {
-  const w = word.toLowerCase().normalize('NFC');
-  if (/^p[aâ]t[é]s?$/.test(w)) return 'patee'; // pâté, à ne pas confondre avec pâte(s)
-  if (/^glacé(e?s?)$/.test(w)) return 'glacee';
-  const plain = w.replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return plain.length > 3 ? plain.replace(/[sx]$/, '') : plain;
-}
 
 const WORD = /[\p{L}\p{N}]+/gu;
 
@@ -46,15 +53,15 @@ export const foodKey = (name) => keyOf(name).join(' ');
  */
 export function buildIndex(foods, customFoods = []) {
   const byKey = new Map();
-  const add = (food, override) => {
+  const add = (food, override, names = food.names) => {
     const id = foodKey(food.names[0]);
-    for (const name of food.names) {
+    for (const name of names) {
       const key = foodKey(name);
       if (key && (override || !byKey.has(key))) byKey.set(key, { ...food, id, name: food.names[0], label: name, custom: override });
     }
   };
   // Les noms principaux d'abord : un synonyme ne masque jamais un aliment qui porte ce nom.
-  for (const f of foods) add({ ...f, names: f.names.slice(0, 1) }, false);
+  for (const f of foods) add(f, false, f.names.slice(0, 1));
   for (const f of foods) add(f, false);
   for (const f of customFoods) {
     const base = byKey.get(foodKey(f.name));

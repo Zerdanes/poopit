@@ -1,4 +1,6 @@
-// Données de base : catégories, symptômes, aliments, plats décomposés, repas neutres, phrases de la goose.
+// Données de base : catégories, symptômes, aliments, plats décomposés, repas neutres.
+
+import { TIPS } from './tips.js';
 
 /** Catégories d'aliments. `effect` : effet possible, affiché quand l'aliment n'a pas son propre conseil. */
 export const CATEGORIES = [
@@ -21,16 +23,16 @@ export const CATEGORIES = [
 ];
 
 export const SYMPTOMS = [
-  { id: 'diarrhee', name: 'Diarrhées', emoji: '💩', advice: "Bois beaucoup, par petites gorgées. Riz, carotte cuite et banane sont tes copains aujourd'hui." },
-  { id: 'gaz', name: 'Gaz fréquents', emoji: '💨', advice: 'Prout alors ! Une petite marche aide vraiment à faire circuler tout ça.' },
-  { id: 'gazdouloureux', name: 'Gaz douloureux', emoji: '😖', advice: 'Allonge-toi sur le côté gauche, genoux repliés, avec une bouillotte. Ça soulage souvent.' },
-  { id: 'ballonnement', name: 'Ballonnements', emoji: '🎈', advice: 'Desserre la ceinture, évite les bulles et les chewing-gums pour le moment.' },
-  { id: 'crampe', name: 'Crampes / mal de ventre', emoji: '🌀', advice: 'Bouillotte sur le ventre et respiration lente. Je reste à côté de toi.' },
-  { id: 'nausee', name: 'Nausées', emoji: '🤢', advice: 'Petites gorgées d\'eau fraîche, un peu de gingembre, et on évite les odeurs fortes.' },
-  { id: 'reflux', name: 'Reflux / brûlures', emoji: '🔥', advice: "Reste assise bien droite et attends 2 à 3 h avant de t'allonger." },
-  { id: 'constipation', name: 'Constipation', emoji: '🧱', advice: "De l'eau, un kiwi ou deux pruneaux, et on bouge un peu les pattes." },
-  { id: 'fatigue', name: 'Sensation de fatigue', emoji: '😴', advice: 'Un verre d\'eau et une vraie pause. Même les oies font la sieste.' },
-  { id: 'autre', name: 'Autres', emoji: '✏️', advice: 'Je note ! Écris-moi ce que tu ressens pour t\'en souvenir.' },
+  { id: 'diarrhee', name: 'Diarrhées', emoji: '💩' },
+  { id: 'gaz', name: 'Gaz fréquents', emoji: '💨' },
+  { id: 'gazdouloureux', name: 'Gaz douloureux', emoji: '😖' },
+  { id: 'ballonnement', name: 'Ballonnements', emoji: '🎈' },
+  { id: 'crampe', name: 'Crampes / mal de ventre', emoji: '🌀' },
+  { id: 'nausee', name: 'Nausées', emoji: '🤢' },
+  { id: 'reflux', name: 'Reflux / brûlures', emoji: '🔥' },
+  { id: 'constipation', name: 'Constipation', emoji: '🧱' },
+  { id: 'fatigue', name: 'Sensation de fatigue', emoji: '😴' },
+  { id: 'autre', name: 'Autres', emoji: '✏️' },
 ];
 
 export const MEALS = [
@@ -43,7 +45,8 @@ export const MEALS = [
 
 /** Boutons rapides de l'accueil. */
 export const QUICK = [
-  { text: 'Cigarette', emoji: '🚬' },
+  { text: 'Thé', emoji: '🍵' },
+  { text: 'Tisane', emoji: '🌿' },
   { text: 'Café', emoji: '☕' },
   { text: "Verre d'alcool", emoji: '🍷' },
 ];
@@ -62,18 +65,18 @@ alcool sucre > cocktail|mojito|spritz|margarita|gin tonic|cosmopolitan|sex on th
 - > bière sans alcool
 cigarette > cigarette|clope|tabac|cigare|roulée|chicha ; vapoteuse|vape|cigarette électronique|puff
 cafeine > café|expresso|espresso|café noir|café allongé|déca|décaféiné|americano ; thé|thé vert|thé noir|earl grey ; maté
-cafeine laitier > cappuccino|latte|café au lait|café crème|flat white|macchiato ; matcha latte ; thé au lait
+cafeine laitier > cappuccino|café noisette|latte|café au lait|café crème|flat white|macchiato ; matcha latte ; thé au lait
 cafeine > matcha
 cafeine sucre > coca|coca cola|pepsi ; coca zéro|coca light|pepsi max ; boisson énergisante|red bull|redbull|monster ; thé glacé|ice tea|icetea
 cafeine laitier sucre > frappuccino|café frappé|café glacé ; bubble tea
 cafeine alcool sucre > irish coffee|espresso martini
-sucre > sucre|sucre roux ; miel ; confiture|gelée de fruits ; sirop|sirop d'érable|sirop d'agave ; bonbon|bonbons|haribo|sucette|réglisse|guimauve|chamallow ; chewing-gum|chewing gum ; édulcorant|aspartame|sucralose|stévia|xylitol|sorbitol ; soda|limonade|sprite|fanta|orangina|schweppes|tonic|seven up ; caramel ; meringue ; pâte de fruits ; barbe à papa
+sucre > sucre|sucre roux ; miel ; confiture|gelée de fruits ; sirop|sirop d'érable|sirop d'agave ; bonbon|carambar|dragée|bonbons|haribo|sucette|réglisse|guimauve|chamallow ; chewing-gum|chewing gum ; édulcorant|aspartame|sucralose|stévia|xylitol|sorbitol ; soda|limonade|sprite|fanta|orangina|schweppes|tonic|seven up ; caramel ; meringue ; pâte de fruits ; barbe à papa
 sucre fruit > jus d'orange|jus de fruits|jus|jus de pomme|jus de raisin|jus multifruits|jus d'ananas ; sorbet ; fruits secs/raisins secs/abricots secs/figues sèches/dattes|datte ; fruits au sirop ; oasis|tropico|capri sun
 fruit > smoothie ; compote|compote de pomme|compote de fruits
-gluten > pain|pain blanc|pain grillé|tartine ; baguette ; pain complet/pain aux céréales/pain de seigle ; pain de mie|toast ; biscotte|biscottes|cracotte ; pâtes|spaghetti|spaghettis|macaroni|penne|tagliatelles|coquillettes|fusilli|farfalle|linguine|vermicelles de blé ; nouilles|ramen nature|udon ; semoule|couscous nature ; blé/ebly/boulgour/orge/épeautre/seigle ; farine ; céréales|muesli|granola|corn flakes ; wrap|tortilla|galette de blé ; pita|naan nature|pain pita ; crackers/gressin/bretzel ; pain d'épices ; seitan ; gnocchis de blé ; chapelure ; pâte à pizza
+gluten > pain|pain blanc|pain grillé|tartine ; baguette ; pain complet/pain aux céréales/pain de seigle ; pain de mie|toast ; biscotte|biscottes|cracotte ; pâtes|spaghetti|spaghettis|macaroni|penne|tagliatelles|coquillettes|fusilli|farfalle|linguine|vermicelles de blé ; nouilles|noodles|ramen nature|udon ; semoule|couscous nature ; blé/ebly/boulgour/orge/épeautre/seigle ; farine ; céréales|muesli|granola|corn flakes ; wrap|tortilla|galette de blé ; pita|naan nature|pain pita ; crackers/gressin/bretzel ; pain d'épices ; seitan ; gnocchis de blé ; chapelure ; pâte à pizza
 gluten > sandwich ; bagel ; panure|pané|panée|panés
 feculent > flocons d'avoine|porridge|avoine|overnight oats ; riz|riz blanc|riz basmati|riz complet|riz thaï ; pomme de terre|pommes de terre|patate|pomme vapeur ; patate douce ; quinoa ; sarrasin ; polenta|maïzena ; pain sans gluten ; pâtes sans gluten ; galette de riz|galettes de riz|galette de maïs ; tapioca|manioc ; millet ; nouilles de riz|vermicelles de riz|vermicelles ; châtaigne|marron ; igname|banane plantain|plantain
-feculent legume > maïs ; popcorn salé
+feculent legume > maïs ; popcorn salé|popcorn|pop-corn|pop corn
 fruit > pomme ; poire ; banane ; orange ; clémentine|mandarine ; citron|citron vert|jus de citron ; pamplemousse|pomelo ; fraise ; framboise ; myrtille ; mûre ; cerise ; raisin ; pêche ; nectarine|brugnon ; abricot ; prune ; pruneau ; mangue ; ananas ; kiwi ; melon ; pastèque ; figue ; grenade ; litchi ; papaye ; fruit de la passion ; kaki ; rhubarbe ; groseille/cassis ; noix de coco ; fruit ; fruits rouges ; goyave
 fruit > salade de fruits
 fruit gras > avocat ; guacamole ; olive|olives|tapenade
@@ -83,26 +86,26 @@ legume epice > kimchi
 legumineuse > lentilles|lentille|lentilles corail ; pois chiches|pois chiche ; haricots rouges|haricot rouge ; haricots blancs|haricot blanc|flageolets|mogettes ; pois cassés ; fèves|fève|edamame ; soja/tofu/tempeh ; lait de soja ; lupin ; yaourt au soja|yaourt soja
 legumineuse gras > houmous|hummus ; falafel ; cacahuète|cacahuètes ; beurre de cacahuète
 laitier > lait|lait demi-écrémé|lait écrémé|verre de lait ; lait sans lactose ; yaourt|yaourt nature|yogourt|yaourt grec|skyr ; fromage blanc|petit suisse|faisselle ; kéfir|lait fermenté|lait ribot ; cottage cheese
-laitier gras > fromage|fromages|plateau de fromages ; camembert/brie/coulommiers ; comté/gruyère/emmental/beaufort/gouda/cheddar/cantal/saint-nectaire/tomme/mimolette/babybel/kiri/vache qui rit ; parmesan/grana padano/pecorino ; mozzarella|mozza/burrata ; feta ; chèvre|fromage de chèvre|chèvre chaud ; roquefort/bleu/gorgonzola ; raclette fromage|reblochon ; ricotta|mascarpone ; boursin|philadelphia|fromage frais|st moret ; crème|crème fraîche|crème liquide ; beurre ; béchamel ; chantilly ; halloumi
-laitier sucre > yaourt aux fruits|yaourt sucré|yaourt à boire ; lait au chocolat|chocolat au lait|chocolat chaud|nesquik|banania ; crème dessert|danette|mousse au chocolat|liégeois ; milkshake ; glace|crème glacée|cornet de glace|magnum ; flan|panna cotta ; riz au lait
-gras > huile|huile d'olive ; mayonnaise|mayo|aïoli ; margarine|végétaline ; vinaigrette|sauce salade ; lait de coco|crème de coco ; pesto ; chips ; noix/noix de cajou|cajou/noisette/amande/pistache/noix de pécan|pécan/fruits à coque ; graines|graines de tournesol/graines de chia/graines de lin/sésame|tahini ; friture|frit ; sauce béarnaise|sauce hollandaise
+laitier gras > fromage|fromages|plateau de fromages ; camembert/brie/coulommiers ; comté/gruyère/emmental/beaufort/gouda/cheddar/cantal/saint-nectaire/tomme/mimolette/babybel/kiri/vache qui rit ; parmesan/grana padano/pecorino ; mozzarella|mozza/burrata ; feta ; chèvre|fromage de chèvre|chèvre chaud ; roquefort/bleu d'auvergne|fromage bleu|bleu de bresse/gorgonzola/munster/maroilles/époisses/pont-l'évêque/morbier/vacherin|mont d'or ; raclette fromage|reblochon ; ricotta|mascarpone ; boursin|philadelphia|fromage frais|st moret ; crème|crème fraîche|crème liquide ; beurre ; béchamel ; chantilly ; halloumi
+laitier sucre > yaourt aux fruits|yaourt vanille|yaourt à la vanille|yop|yaourt sucré|yaourt à boire ; lait au chocolat|chocolat au lait|chocolat chaud|nesquik|banania ; crème dessert|danette|mousse au chocolat|liégeois ; milkshake ; glace|crème glacée|cornet de glace|magnum ; flan|panna cotta ; riz au lait
+gras > huile|huile d'olive ; mayonnaise|mayo|aïoli ; margarine|végétaline ; vinaigrette|sauce salade ; lait de coco|coco|crème de coco ; pesto ; chips|pringles ; noix/noix de cajou|cajou/noisette/amande/pistache/noix de pécan|pécan/fruits à coque ; graines|graines de tournesol/graines de chia/graines de lin/sésame|tahini ; friture|frit ; sauce béarnaise|sauce hollandaise
 feculent gras > frites|frite|potatoes|pommes sautées|pommes dauphine|rösti|croquettes de pomme de terre
 gras sucre > chocolat noir|chocolat|carré de chocolat ; pâte à tartiner|nutella ; praliné ; nougat ; halva
 gras sucre laitier > chocolat blanc/kinder|kinder bueno/twix/mars/snickers/kitkat
 oeuf > œuf|oeuf|œuf dur|œuf à la coque|œuf mollet|œuf poché ; œuf au plat|œufs brouillés ; omelette
 oeuf gras > œuf mayo|œuf mayonnaise ; œufs mimosa
-viande > poulet|blanc de poulet|filet de poulet|poulet rôti|volaille|escalope de poulet ; dinde|escalope de dinde ; bœuf|boeuf|steak|steak haché|entrecôte|bavette|rosbif|faux-filet ; veau|escalope de veau|rôti de veau ; porc|rôti de porc|côte de porc|filet mignon|échine ; jambon|jambon blanc|blanc de dinde ; lapin ; viande|viande hachée ; foie ; pintade ; cheval ; gibier|chevreuil|sanglier
+viande > poulet|blanc de poulet|filet de poulet|poulet rôti|volaille|escalope de poulet ; dinde|escalope de dinde ; bœuf|boeuf|tournedos|onglet|viande des grisons|steak|steak haché|entrecôte|bavette|rosbif|faux-filet ; veau|escalope de veau|rôti de veau ; porc|rôti de porc|côte de porc|filet mignon|échine ; jambon|jambon blanc|blanc de dinde ; lapin ; viande|viande hachée ; foie ; pintade ; cheval ; gibier|chevreuil|sanglier
 viande gras > agneau|gigot|côtelette d'agneau ; canard/magret/confit de canard/foie gras ; saucisse|chipolata|knacki|saucisse de strasbourg ; saucisson|saucisson sec/charcuterie/salami/rosette/coppa/jambon cru/jambon sec/prosciutto/bacon/lardons|lardon/pancetta/mortadelle ; pâté|rillettes|terrine ; boudin|boudin noir|boudin blanc ; andouillette ; ribs/travers de porc/poitrine de porc ; boulettes de viande|boulette de viande
 viande gras epice > merguez ; chorizo ; nduja
 viande gluten gras > nuggets|nuggets de poulet|poulet frit|poulet pané|tenders|wings|cordon bleu|escalope milanaise|kfc|schnitzel
 viande cru > tartare de bœuf|tartare ; carpaccio|carpaccio de bœuf
-poisson > poisson|poisson blanc|filet de poisson ; cabillaud/colin/merlu/lieu/bar/dorade/sole/limande/lotte/églefin/raie/julienne/merlan ; saumon|pavé de saumon ; thon|thon en boîte ; truite ; sardine|sardines ; maquereau ; anchois ; hareng ; crevettes/gambas/langoustine/homard/crabe/surimi ; moules|moule ; coquille saint-jacques|saint-jacques|noix de saint-jacques ; calamar|calamars|poulpe|seiche|encornet ; fruits de mer ; bulots|bigorneaux
+poisson > poisson|poisson blanc|filet de poisson ; cabillaud/colin/merlu/lieu noir|lieu jaune/loup de mer|filet de bar/dorade/sole/limande/lotte/églefin/raie/julienne/merlan ; saumon|pavé de saumon ; thon|thon en boîte ; truite ; sardine|sardines ; maquereau ; anchois ; hareng ; crevettes/gambas/langoustine/homard/crabe/surimi ; moules|moule ; coquille saint-jacques|saint-jacques|noix de saint-jacques ; calamar|calamars|poulpe|seiche|encornet ; fruits de mer ; bulots|bigorneaux
 poisson cru > saumon fumé|truite fumée|gravlax ; sashimi|tartare de saumon|tartare de thon|ceviche ; huître|huîtres ; tarama
 poisson gluten gras > poisson pané|poisson frit|beignet de calamar|calamars frits|fish and chips|croquette de poisson|acras|accras
 epice > piment|harissa|sriracha|tabasco|sambal|piment d'espelette|sauce piquante|wasabi ; épices|épicé|épicée|piquant/curry/cumin/paprika/curcuma/poivre/ras el hanout/garam masala ; moutarde ; gingembre ; sauce samouraï|sauce algérienne
 gluten gras laitier > croissant ; brioche|brioche nature|pain brioché ; pâte feuilletée|feuilleté ; pâte brisée|pâte sablée|pâte à tarte ; gougères
 gluten gras laitier sucre > pain au chocolat|chocolatine ; pain aux raisins ; chausson aux pommes ; viennoiserie/croissant aux amandes/pain suisse/chouquettes
-gluten gras sucre laitier oeuf > gâteau/gâteau au yaourt/gâteau au chocolat/quatre-quarts/cake sucré/fondant au chocolat/moelleux au chocolat/marbré/brownie/muffin/cupcake/madeleine/financier/carrot cake/banana bread/bûche de noël/génoise ; biscuit|biscuits|gâteaux secs|cookie|cookies|petit beurre|sablé|sablés|palet breton|spéculoos|oreo|prince|bn|granola biscuit|goûter ; galette des rois|frangipane ; crêpe|crêpes|crêpe au sucre ; gaufre|gaufres ; pancake|pancakes ; pain perdu ; tarte sucrée|tarte|tartelette ; tarte au citron|tarte au citron meringuée ; tarte aux pommes|tarte tatin/tarte aux fruits/tarte aux fraises/crumble/tarte normande ; éclair|éclair au chocolat/chou à la crème/profiteroles/religieuse/paris-brest/mille-feuille|millefeuille/saint-honoré ; tiramisu ; cheesecake ; beignet/donut/churros/bugnes ; clafoutis/far breton/kouign-amann/cannelé ; baba au rhum ; opéra/fraisier/framboisier/forêt noire ; couronne des rois|brioche des rois ; panettone/kouglof/stollen
+gluten gras sucre laitier oeuf > gâteau/gâteau au yaourt/gâteau au chocolat/quatre-quarts/cake sucré|cake/fondant au chocolat/moelleux au chocolat/marbré/brownie/muffin/cupcake/madeleine/financier/carrot cake/banana bread/bûche de noël|bûche/génoise ; biscuit|biscuits|gâteaux secs|cookie|cookies|petit beurre|sablé|sablés|palet breton|spéculoos|oreo|prince|bn ; galette des rois|frangipane ; crêpe|crêpes|crêpe au sucre ; gaufre|gaufres ; pancake|pancakes ; pain perdu ; tarte sucrée|tarte|tartelette ; tarte au citron|tarte au citron meringuée ; tarte aux pommes|tarte tatin/tarte aux fruits/tarte aux fraises/crumble/tarte normande ; éclair|éclair au chocolat/chou à la crème/profiteroles/religieuse/paris-brest/mille-feuille|millefeuille/saint-honoré ; tiramisu ; cheesecake ; beignet/donut/churros/bugnes ; clafoutis/far breton/kouign-amann/cannelé ; baba au rhum ; opéra/fraisier/framboisier/forêt noire ; couronne des rois|brioche des rois ; panettone/kouglof/stollen
 gluten gras sucre > baklava/corne de gazelle/makrout/pâtisserie orientale ; barre de céréales|barre protéinée
 gras sucre oeuf > macaron
 laitier oeuf sucre gras > crème brûlée/île flottante/crème anglaise/œufs au lait/crème caramel
@@ -110,20 +113,20 @@ feculent laitier gras > gratin dauphinois ; purée|purée de pomme de terre|pur�
 feculent laitier gras viande > tartiflette ; raclette ; hachis parmentier|parmentier ; parmentier de canard
 feculent laitier gras > risotto ; risotto aux champignons ; fondue savoyarde sans pain
 gluten laitier gras > fondue|fondue savoyarde ; pâtes au fromage|mac and cheese|macaroni au fromage|gratin de pâtes ; croque-monsieur végétarien|grilled cheese ; ravioli au fromage|raviolis au fromage|ravioles|tortellini au fromage
-gluten laitier gras viande > croque-monsieur|croque monsieur ; pâtes carbonara|carbonara ; lasagnes|lasagne|lasagnes bolognaise|cannelloni ; flammekueche|tarte flambée ; endives au jambon ; coquillettes jambon fromage ; welsh ; pizza quatre fromages jambon ; pizza reine|pizza jambon ; tortellini|ravioli|raviolis
-gluten laitier gras viande oeuf > quiche lorraine|quiche|tarte salée ; croque-madame|croque madame ; cake salé|cake au jambon
+gluten laitier gras viande > croque-monsieur|croque monsieur|croque ; pâtes carbonara|carbonara ; lasagnes|lasagne|lasagnes bolognaise|cannelloni ; flammekueche|tarte flambée ; endives au jambon ; coquillettes jambon fromage ; welsh ; pizza quatre fromages jambon ; pizza reine|pizza hawaïenne|pizza jambon ; tortellini|ravioli|raviolis
+gluten laitier gras viande oeuf > quiche lorraine|quiche|tarte salée ; croque-madame|croque madame ; cake salé|cake au jambon|cake aux olives
 gluten laitier gras legume > pizza|pizza margherita|calzone ; pizza végétarienne ; quiche aux légumes|tarte aux légumes|tarte aux poireaux|flamiche
 laitier gras legume > gratin de légumes|gratin de courgettes|gratin de chou-fleur|gratin d'aubergines|aubergines à la parmesane|parmigiana ; tzatziki ; salade grecque ; tomate mozzarella|tomates mozzarella|tomate mozza|caprese
 gluten laitier gras viande epice > pizza pepperoni|pizza chorizo|pizza orientale ; tacos|tacos français|french tacos
 gluten viande legume > spaghetti bolognaise|pâtes bolognaise|bolognaise|sauce bolognaise|pâtes bolo ; couscous poulet
 gluten viande legume legumineuse epice > couscous|couscous royal
 gluten viande gras laitier legume > burger|hamburger|cheeseburger|big mac|mcdo|mac do|mac donald|macdo|burger king|whopper|double cheese ; kebab|döner|doner|grec frites ; club sandwich ; bagel au saumon fromage
-gluten viande gras > hot-dog|hot dog ; jambon-beurre|jambon beurre|sandwich jambon beurre ; friand|feuilleté à la saucisse|saucisse briochée|pâté en croûte|pâté croûte ; samoussa/samosa ; nems|nem|rouleau impérial ; gyoza|gyozas|raviolis vapeur|raviolis chinois|bao ; vol-au-vent|bouchée à la reine
+gluten viande gras > hot-dog|hot dog ; jambon-beurre|jambon beurre|sandwich jambon beurre ; friand|feuilleté à la saucisse|saucisse briochée|pâté en croûte|pâté croûte ; samoussa/samosa ; nems|nem|rouleau impérial ; gyoza|gyozas|raviolis vapeur|bouchées vapeur|dim sum|raviolis chinois|bao ; vol-au-vent|bouchée à la reine
 gluten poisson gras legume > sandwich au thon|sandwich thon crudités|pan bagnat|wrap au thon
 gluten viande gras legume > sandwich au poulet|sandwich poulet crudités|wrap au poulet|sandwich poulet
 gluten viande cru gras legume > salade césar|salade caesar
 poisson cru legume oeuf > salade niçoise
-viande legume feculent > pot-au-feu|pot au feu ; blanquette de veau à l'ancienne|navarin ; bœuf bourguignon|bourguignon/bœuf aux carottes/daube ; tajine|tajine de poulet|tajine d'agneau ; tomates farcies|courgettes farcies|légumes farcis ; poulet basquaise|osso bucco
+viande legume feculent > pot-au-feu|pot au feu ; blanquette de veau à l'ancienne|navarin ; bœuf bourguignon|bourguignon/bœuf aux carottes/daube ; tajine|tajine de poulet|tajine d'agneau ; tomates farcies|courgettes farcies|légumes farcis ; poulet basquaise|osso bucco|osso buco
 viande laitier gras legume > blanquette|blanquette de veau ; moussaka ; bœuf stroganoff
 viande gras legume feculent > choucroute|choucroute garnie ; coq au vin ; potée
 viande gras legumineuse > cassoulet ; petit salé aux lentilles|saucisse lentilles|saucisses lentilles
@@ -150,121 +153,63 @@ legume gras cru > coleslaw|céleri rémoulade
 legumineuse legume cru epice > salade mexicaine ; salade de lentilles
 sucre > ketchup ; sauce barbecue ; sauce soja sucrée|sauce teriyaki|teriyaki ; sauce aigre-douce
 gluten > sauce soja
-laitier > whey|protéine en poudre
+laitier > whey|shaker|shaker protéiné|protéines|protéine en poudre
 gras > lait d'amande|lait végétal|boisson végétale
 feculent > lait de riz|lait d'avoine
 sucre > gelée|dragibus
 legumineuse gluten > steak végétal|steak de soja|galette végétale|boulettes végétales
 gluten > gluten
 laitier > lactose
+- > chicorée ; doliprane|paracétamol|efferalgan ; spasfon|spasfon lyoc ; smecta ; probiotiques|probiotique|ultra levure ; ibuprofène|advil|nurofen|aspirine|anti-inflammatoire
+cafeine > ricoré
+cafeine laitier sucre > chaï latte|chai latte|chaï ; mokaccino|mocha
+alcool sucre > apérol|apérol spritz|hugo|hugo spritz ; piña colada ; vin chaud ; muscat|sauternes|monbazillac
+alcool gluten sucre > panaché|monaco|picon bière ; desperados
+sucre > cocktail sans alcool|virgin mojito|mocktail|virgin colada ; diabolo|diabolo menthe ; citronnade ; eau aromatisée|sirop à l'eau ; glace à l'eau|granité|mister freeze ; marrons glacés|crème de marron ; kombucha ; cacao|poudre de cacao
+sucre fruit > nectar|nectar d'abricot ; açaï bowl|acai bowl ; pâte de coing
+sucre laitier > lait concentré ; actimel|yakult
+sucre laitier gluten > ovomaltine
+gras sucre > calisson ; caramel au beurre salé
+gras sucre laitier > truffe au chocolat|truffes au chocolat|papillote au chocolat|papillotes chocolat|ferrero|rocher au chocolat ; parfait glacé|nougat glacé|vacherin glacé|omelette norvégienne
+sucre feculent > mochi ; popcorn sucré|popcorn caramel
+fruit > fruit du dragon|pitaya ; kumquat ; mirabelle|reine-claude|quetsche ; coing ; physalis ; açaï
+legume > macédoine ; pois gourmands|pois gourmand|mange-tout ; tomates séchées ; chou chinois|bok choy|pak choï|pak choi ; jus de tomate|jus de légumes|jus de carotte ; cœur de palmier|cœurs de palmier ; salsa|sauce salsa ; truffe ; quorn ; haricots beurre ; cresson ; patisson|courge spaghetti ; julienne de légumes ; soupe chinoise|soupe thaï
+legume gras > caviar d'aubergine|baba ganoush ; chips de légumes ; poireaux vinaigrette
+legume cru > pickles|légumes marinés ; salade de tomates|salade de concombre|salade de carottes|salade d'endives
+legume legumineuse feculent > buddha bowl
+laitier gras > cancoillotte ; stracciatella ; escargots|escargots au beurre ; sauce blanche|sauce au yaourt|sauce fromagère
+gras > chia pudding|pudding de chia ; sauce tartare ; sauce au beurre
+viande > rognons|abats|tripes|langue de bœuf|ris de veau ; chapon|poularde ; caille ; autruche ; bouillon de poulet|bouillon de bœuf
+viande gras > paupiettes|paupiette de veau ; jarret de porc|jambonneau ; lard
+viande legume gras > chou farci ; salade landaise|salade de gésiers|gésiers
+viande gluten gras > corn dog ; empanada|empanadas ; tourte|tourte à la viande ; katsu|poulet katsu|tonkatsu ; pastilla ; brick|bricks ; lahmacun|pizza turque ; gyros ; feuilleté au jambon
+viande gluten gras laitier > boulettes suédoises ; panini ; escalope à la crème|escalope normande ; crêpe jambon fromage|crêpe salée|galette jambon fromage ; croissant au jambon
+viande feculent > donburi
+viande gluten gras epice feculent > katsu curry
+viande legume legumineuse gluten epice > chorba|harira
+viande sucre gras > porc au caramel|porc aigre-doux ; poulet général tao|poulet aigre-doux ; canard à l'orange|canard laqué
+poisson gluten gras laitier oeuf > quenelles|quenelle
+poisson gras > rillettes de thon|rillettes de poisson|rillettes de saumon
+poisson gluten gras > lasagnes au saumon ; toast au saumon|toasts au saumon|blinis au saumon
+poisson laitier gras gluten > pâtes au saumon ; feuilleté au saumon|koulibiac
+gluten > croûtons ; ciabatta ; pain burger|pain à burger|bun ; pain azyme ; soba ; crumpet ; pain au levain
+gluten gras > focaccia|foccacia|fougasse ; tuc|biscuits apéritifs|gâteaux apéro|petits fours|bouchées apéritif|toasts apéritif|canapés ; tempura
+gluten legume gras > onion rings ; pissaladière|tarte à l'oignon
+gluten feculent > gnocchi|gnocchis
+gluten fruit gras > avocado toast|toast à l'avocat|tartine avocat
+gluten laitier gras > roulé au fromage|feuilleté au fromage ; pâtes au beurre ; pain au lait|pain viennois ; palmier|arlette
+gluten legume epice > pâtes arrabiata|penne arrabiata
+gluten legume legumineuse > couscous végétarien|couscous de légumes
+feculent legume > poêlée campagnarde
+feculent legume cru legumineuse > salade de quinoa
+feculent gras > nachos|tortilla chips|doritos|chips de maïs ; galette de pomme de terre|galettes de pomme de terre
+feculent gras epice > patatas bravas
+feculent laitier gras gluten > arancini
+legumineuse gras > curly ; socca|panisse ; mezze|mezzé|mezzés
+legumineuse sucre > pâte de haricot rouge|dorayaki
+oeuf laitier gras > œuf cocotte|œufs cocotte
+oeuf gluten gras > brick à l'œuf ; œuf bénédicte|œufs bénédicte
 `;
-
-/** Conseils et effets propres à un aliment (nom principal ou synonyme). `soft` : doux pour le ventre, `watch` : souvent gênant. */
-const TIPS = {
-  soft: {
-    'eau': "La meilleure amie de ton transit. Vise un verre à chaque repas et entre les repas.",
-    'tisane': 'Fenouil, menthe ou camomille : parfait après un repas un peu lourd.',
-    'bouillon': 'Hydrate et réchauffe, idéal quand rien ne passe.',
-    'riz': 'Le grand classique du ventre fragile : il se digère facilement et calme la diarrhée.',
-    'pomme de terre': 'Vapeur ou en purée légère, elle est très douce. Frite, beaucoup moins !',
-    'patate douce': 'Douce et rassasiante. Garde une portion moyenne, elle contient des sucres qui fermentent.',
-    'quinoa': 'Sans gluten et bien toléré. Rince-le avant cuisson, sinon il est amer.',
-    "flocons d'avoine": "Leurs fibres douces régulent le transit dans les deux sens. Prends-les certifiés si tu évites le gluten.",
-    'polenta': 'Sans gluten et très digeste.',
-    'carotte': 'Bien cuite, elle calme la diarrhée et se digère toute seule.',
-    'courgette': 'Cuite et sans la peau, c\'est un des légumes les plus doux.',
-    'haricots verts': 'Bien cuits, ils passent en général sans bruit.',
-    'épinard': 'Cuit, il est doux et riche en magnésium.',
-    'potiron': 'Fondant et doux, parfait en soupe. Portion raisonnable pour éviter les gaz.',
-    'soupe': 'Des légumes cuits et mixés : plus faciles à digérer que les légumes entiers.',
-    'banane': 'Bien mûre, elle est douce et aide en cas de diarrhée.',
-    'compote': 'La pomme cuite est bien plus douce que la pomme crue. Choisis sans sucre ajouté.',
-    'myrtille': 'Une petite poignée passe bien et fait du bien aux intestins.',
-    'fraise': 'Bien tolérée en petite portion.',
-    'orange': 'Souvent bien tolérée, mais acide : évite si tu as des brûlures.',
-    'clémentine': 'Un fruit plutôt doux. Une ou deux, c\'est parfait.',
-    'poulet': 'Une des viandes les plus faciles à digérer, surtout grillée ou vapeur.',
-    'dinde': 'Maigre et digeste, comme le poulet.',
-    'jambon': 'Maigre et facile à digérer. Regarde juste la liste des additifs.',
-    'cabillaud': 'Poisson blanc maigre : presque impossible de faire plus doux.',
-    'poisson': 'Blanc et cuit vapeur ou au four, il est très digeste.',
-    'saumon': 'Riche en oméga-3. Plus gras que le poisson blanc, donc portion raisonnable.',
-    'œuf': 'Dur, coque ou poché, il est en général bien toléré.',
-    'lait sans lactose': 'Le goût du lait sans le lactose, souvent plus facile à digérer.',
-    'pain sans gluten': 'Pratique pour tester si le gluten te dérange.',
-    'galette de riz': 'Croustillante et légère, bonne base de collation.',
-    'gingembre': 'En petite quantité, il aide contre les nausées.',
-  },
-  watch: {
-    'eau gazeuse': 'Les bulles, ça gonfle le ventre… et ça ressort !',
-    'bière sans alcool': 'Sans alcool, mais avec des bulles et du gluten.',
-    'café': 'Stimule le transit en quelques minutes. À jeun, il peut donner des nausées.',
-    'thé': 'Plus doux que le café, mais à jeun il peut aussi donner des nausées.',
-    'coca': 'Bulles, sucre et caféine : trio gagnant pour les ballonnements.',
-    'coca zéro': 'Bulles, caféine et édulcorants : ballonnements possibles.',
-    'boisson énergisante': 'Beaucoup de caféine et de sucre : palpitations du ventre garanties.',
-    'cigarette': 'La nicotine stimule le transit et favorise le reflux.',
-    'verre d\'alcool': "Irrite l'estomac. Un verre d'eau entre chaque verre aide beaucoup.",
-    'vin': "Acide et irritant pour certains ventres. Pense au verre d'eau à côté.",
-    'bière': 'Alcool, gluten et bulles : elle cumule !',
-    'chewing-gum': 'On avale de l\'air et des édulcorants « -ol » : gaz et diarrhée possibles.',
-    'édulcorant': 'Les « -ol » (sorbitol, xylitol…) ont un effet laxatif à forte dose.',
-    'lentilles': 'Rince-les bien et commence petit. Les lentilles corail sont plus douces.',
-    'pois chiches': 'Prout potentiel élevé. Rincés et sans leur peau, ils passent mieux.',
-    'haricots rouges': 'Très fermentescibles. Toujours bien cuits et bien rincés.',
-    'haricots blancs': 'Le célèbre légume musical. Petite portion conseillée !',
-    'houmous': 'Pois chiches et ail : délicieux, mais ça fermente.',
-    'oignon': 'Un des plus gros fournisseurs de gaz, même cuit. À tester sans pendant quelques jours.',
-    'ail': 'Fermente beaucoup. Une huile parfumée à l\'ail est mieux tolérée.',
-    'échalote': 'Même famille que l\'oignon, mêmes effets.',
-    'poireau': 'Le vert est mieux toléré que le blanc.',
-    'chou': 'Riche en composés soufrés : gaz fréquents et… odorants.',
-    'chou-fleur': 'Très bon mais très venteux. Bien cuit et en petite portion.',
-    'choux de bruxelles': 'Petits, mignons, et terriblement gazeux.',
-    'brocoli': 'Les têtes bien cuites passent mieux que la tige.',
-    'champignon': 'Contient du mannitol, un sucre qui fermente chez beaucoup de gens.',
-    'artichaut': 'Excellent, mais très fermentescible.',
-    'topinambour': 'Le champion du monde des gaz. Tu es prévenue.',
-    'poivron': 'La peau est difficile à digérer : pelé et cuit, c\'est mieux.',
-    'concombre': 'Mieux sans peau ni pépins si tu as tendance à avoir des renvois.',
-    'salade': 'Les feuilles crues peuvent gonfler le ventre. Mâche bien !',
-    'tomate': 'Un peu acide : prudence si tu as des brûlures.',
-    'pomme': 'Crue, elle contient des sucres qui fermentent. En compote, elle est plus douce.',
-    'poire': 'Riche en sorbitol : elle accélère le transit.',
-    'cerise': 'Une poignée ça va, un saladier… bonne chance.',
-    'pruneau': 'Laxatif naturel. Super contre la constipation, à éviter en cas de diarrhée.',
-    'kiwi': 'Deux par jour aident vraiment en cas de constipation.',
-    'mangue': 'Riche en fructose, gaz possibles si tu en manges beaucoup.',
-    'pastèque': 'Pleine d\'eau, mais aussi de fructose : petite tranche.',
-    'avocat': 'De bons gras, mais il peut gonfler au-delà d\'un quart ou d\'une moitié.',
-    'lait': 'Le lactose est mal digéré par beaucoup d\'adultes : gaz et diarrhée possibles.',
-    'yaourt': 'Mieux toléré que le lait, car ses ferments digèrent une partie du lactose.',
-    'fromage': 'Les fromages affinés n\'ont presque plus de lactose, mais ils restent gras.',
-    'comté': 'Affiné, donc presque sans lactose. Reste gras.',
-    'glace': 'Lactose, sucre et froid : trois raisons de surprendre ton ventre.',
-    'crème': 'Grasse et lactée : attention aux grandes quantités.',
-    'pain': 'Le pain au levain est souvent mieux toléré que le pain blanc classique.',
-    'pain complet': 'Beaucoup de fibres : bon contre la constipation, moins si tu es ballonnée.',
-    'pâtes': 'Bien tolérées si le gluten te convient. C\'est souvent la sauce, la coupable !',
-    'frites': 'La pomme de terre est douce, le bain d\'huile beaucoup moins.',
-    'chips': 'Gras et sel : à grignoter, pas à vider.',
-    'burger': 'Pain, viande, fromage et sauce : une digestion longue, prévois une marche.',
-    'pizza': 'Gluten, fromage et tomate : si ça coince, difficile de savoir qui accuser !',
-    'kebab': 'Très gras et souvent plein d\'oignons crus.',
-    'raclette': 'Du bonheur en poêlon, mais très gras. Un thé chaud après, plutôt que de l\'eau glacée.',
-    'tartiflette': 'Pommes de terre, reblochon, lardons, oignons : ton ventre va bosser.',
-    'galette des rois': 'Pâte feuilletée et frangipane : gluten, beurre, œufs et amandes. Une part, pas la couronne !',
-    'gratin dauphinois': 'Pommes de terre et crème : la patate est douce, la crème un peu moins.',
-    'cassoulet': 'Haricots et saucisse. Préviens ton entourage.',
-    'huître': 'Crue, elle est plus risquée. Fraîcheur impeccable obligatoire.',
-    'sushi': 'Le riz est doux, le poisson cru un peu moins. Attention au wasabi.',
-    'piment': 'La capsaïcine irrite… à l\'entrée comme à la sortie.',
-    'épices': 'Le piquant irrite ; le curcuma ou le cumin doux passent mieux.',
-    'chocolat noir': 'Un ou deux carrés, c\'est parfait. Plus, ça peut donner du reflux.',
-    'jus d\'orange': 'Acide et sucré sans les fibres : le fruit entier est mieux.',
-    'fruits secs': 'Sucres et fibres très concentrés : petite poignée seulement.',
-  },
-};
 
 /** Développe `FOOD_LINES` en liste `{ names: [nom, ...synonymes], cats: [...], tip?, level? }`. */
 export const FOODS = FOOD_LINES.split('\n').filter((l) => l.trim()).flatMap((line) => {
@@ -310,28 +255,19 @@ export const NEUTRAL_MEALS = [
   { meal: 'collation', name: 'Banane mûre', text: 'Banane', tip: 'Avec des petites taches brunes, elle est plus facile à digérer.' },
   { meal: 'collation', name: 'Compote et galette', text: 'Compote, galette de riz', tip: 'Compote sans sucre ajouté.' },
   { meal: 'collation', name: 'Poignée de myrtilles', text: 'Myrtille, tisane', tip: 'Une petite poignée suffit.' },
+  { meal: 'petitdej', name: 'Galettes banane', text: 'Galette de riz, banane, tisane', tip: 'Écrase la banane mûre sur les galettes, avec une pincée de sel.' },
+  { meal: 'petitdej', name: 'Omelette du dimanche', text: 'Omelette, pomme de terre, jambon', tip: 'Avec des restes de pommes de terre vapeur, juste dorés.' },
+  { meal: 'petitdej', name: 'Porridge aux myrtilles', text: "Flocons d'avoine, lait d'amande, myrtille", tip: 'Laisse gonfler les flocons 5 minutes hors du feu, ils seront plus doux.' },
+  { meal: 'dejeuner', name: 'Wok tout calme', text: 'Nouilles de riz, poulet, carotte, courgette', tip: 'Un peu d\'huile, du sel et du gingembre. Ni ail ni piment.' },
+  { meal: 'dejeuner', name: 'Salade de riz tiède', text: 'Riz, thon, haricots verts, œuf dur', tip: 'Thon au naturel, filet d\'huile d\'olive et quelques herbes.' },
+  { meal: 'dejeuner', name: 'Dinde et purée douce', text: 'Dinde, purée de carotte, riz', tip: 'Mixe les carottes avec un peu d\'huile d\'olive, sans crème.' },
+  { meal: 'dejeuner', name: 'Truite au four', text: 'Truite, pomme de terre, épinard', tip: 'En papillote avec des herbes, 15 minutes suffisent.' },
+  { meal: 'diner', name: 'Velouté de courgette', text: 'Soupe, pomme de terre, jambon', tip: 'Courgette sans la peau et une pomme de terre pour le crémeux, sans crème.' },
+  { meal: 'diner', name: 'Millet et poulet', text: 'Millet, poulet, potiron', tip: 'Le millet cuit en 15 minutes et change du riz.' },
+  { meal: 'diner', name: 'Omelette du soir', text: 'Omelette, courgette, pain sans gluten', tip: 'Courgette fondue à la poêle avant d\'ajouter les œufs.' },
+  { meal: 'diner', name: 'Riz au bouillon', text: 'Bouillon, riz, œuf poché, carotte', tip: 'La version express quand tu n\'as envie de rien.' },
+  { meal: 'collation', name: 'Clémentine et tisane', text: 'Clémentine, tisane', tip: 'Simple, frais, et ça sent bon.' },
+  { meal: 'collation', name: 'Galette et jambon', text: 'Galette de riz, jambon', tip: 'Pour les petites faims salées.' },
+  { meal: 'collation', name: 'Fraises toutes simples', text: 'Fraise', tip: 'Une petite poignée, sans sucre ajouté.' },
   { meal: 'collation', name: 'Œuf de secours', text: 'Œuf dur', tip: 'Il cale bien quand la faim arrive avant le dîner.' },
 ];
-
-export const ADVICE = [
-  'Mange lentement et mâche bien : la digestion commence dans la bouche.',
-  'Garde 2 à 3 h entre le dîner et le coucher.',
-  'Cuis tes légumes : le cuit est plus doux que le cru.',
-  'Change une seule chose à la fois, sinon impossible de trouver le coupable.',
-  'Bois tout au long de la journée plutôt que beaucoup pendant le repas.',
-  'Marche 10 minutes après manger, ton ventre adore.',
-  'Reviens aux repas neutres deux ou trois jours, puis réintroduis un aliment à la fois.',
-];
-
-export const HOME_PHRASES = [
-  'Honk ! On mange quoi de bon aujourd\'hui ?',
-  'Tu as bu un verre d\'eau ? Moi oui, j\'habite dans une mare.',
-  'Je suis fière de toi. Oui, même pour le caca.',
-  'Note ton repas pendant que tu t\'en souviens, je ne juge jamais.',
-  'Tu es jolie comme une miette de pain. C\'est mon plus beau compliment.',
-  'Petit rappel de l\'oie : respire, détends ton ventre, relâche les épaules.',
-  'Plus tu notes, plus je deviens détective. Sherlonk Holmes.',
-  'Un ventre content, c\'est une pookie contente.',
-];
-
-export const NEUTRAL_REACTIONS = ['Miam, tout doux ça !', 'Ton ventre te dit merci.', 'Validé par la goose. Honk !', 'Un choix très raisonnable, pookie.'];

@@ -2,7 +2,7 @@
 import { foodKey } from './detect.js';
 import { newId } from './store.js';
 import {
-  addEntry, allCategories, analysis, catNames, category, colorsOf, commit, effectOf, foodsOf, meal, refresh, removeEntry, segments, state, symptom, updateEntry, upsert,
+  addEntry, allCategories, allFoods, analysis, catNames, category, colorsOf, commit, effectOf, foodIndex, foodsOf, meal, refresh, removeEntry, saveFoods, segments, state, symptom, updateEntry, upsert,
 } from './state.js';
 import { cap, closeTooltip, esc, nb, paint, plural, shortDate, sheet, time, toast, toField, tooltip } from './ui.js';
 
@@ -30,26 +30,58 @@ export function showFoodTip(target) {
   if (food) tooltip(target, `<strong>${esc(cap(food.label))}</strong><br>${esc(catNames(food))}`);
 }
 
-/** Création ou modification d'une catégorie. */
-export function categorySheet(existing, done = refresh) {
+/**
+ * Création ou modification d'une catégorie, avec le choix de ses aliments.
+ * `withFoods` est faux quand la catégorie est créée depuis la fiche d'un aliment : elle lui est déjà destinée.
+ */
+export function categorySheet(existing, done = refresh, withFoods = true) {
   const color = existing?.color ?? SWATCHES.find((c) => !allCategories().some((x) => x.color.toLowerCase() === c.toLowerCase())) ?? SWATCHES[0];
   const dialog = sheet(`<h2>${existing ? 'Modifier la catégorie' : 'Nouvelle catégorie'}</h2>
     <form class="stack"><label>Nom<input name="name" maxlength="40" required value="${esc(existing?.name ?? '')}" placeholder="Ex. Fermenté" autocomplete="off"></label>
     <fieldset><legend>Couleur</legend><div class="swatches">${SWATCHES.map((c) => `<button type="button" class="swatch" data-color="${c}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join('')}
     <label class="swatch custom" aria-label="Autre couleur"><input type="color" name="color" value="${color}"></label></div></fieldset>
+    ${withFoods ? '<fieldset><legend>Ses aliments</legend><input type="search" id="food-q" placeholder="Chercher un aliment à ajouter" aria-label="Chercher un aliment à ajouter" autocomplete="off" enterkeyhint="search"><div class="chips" id="food-list"></div></fieldset>' : ''}
     <button class="primary">Enregistrer</button>${existing ? '<button type="button" class="danger" data-remove>Supprimer la catégorie</button>' : ''}</form>`);
   const form = dialog.querySelector('form');
+  const search = dialog.querySelector('#food-q');
   const mark = () => dialog.querySelectorAll('[data-color]').forEach((b) => b.classList.toggle('on', b.dataset.color.toLowerCase() === form.color.value.toLowerCase()));
   mark();
   form.color.addEventListener('input', mark);
+
+  const foods = withFoods ? allFoods() : [];
+  const members = new Set(foods.filter((f) => existing && f.cats.includes(existing.id)).map((f) => f.id));
+  const chosen = new Set(members);
+  const created = new Map(); // clé → nom d'un aliment inconnu à créer
+  const drawFoods = () => {
+    const query = search.value.trim();
+    const key = foodKey(query);
+    const list = key ? foods.filter((f) => f.names.some((n) => foodKey(n).includes(key))).sort((a, b) => foodKey(a.name).indexOf(key) - foodKey(b.name).indexOf(key)) : foods.filter((f) => chosen.has(f.id));
+    const known = !key || foods.some((f) => f.names.some((n) => foodKey(n) === key)) || created.has(key);
+    const chip = (attribute, label, on) => `<button type="button" class="chip toggle" ${attribute} aria-pressed="${on}">${label}</button>`;
+    dialog.querySelector('#food-list').innerHTML = [...created].map(([k, n]) => chip(`data-uncreate="${esc(k)}"`, esc(cap(n)), true)).join('')
+      + list.slice(0, 20).map((f) => chip(`data-member="${esc(f.id)}"`, `${dot(f)}${esc(cap(f.name))}`, chosen.has(f.id))).join('')
+      + (known ? '' : `<button type="button" class="chip toggle new" data-create>+ Créer « ${esc(query)} »</button>`)
+      + (list.length > 20 ? `<small>et ${list.length - 20} autres : cherche leur nom.</small>` : '')
+      + (list.length || created.size || key ? '' : '<small>Aucun aliment pour le moment. Cherche-en un pour l\'ajouter.</small>');
+  };
+  if (withFoods) {
+    drawFoods();
+    search.addEventListener('input', drawFoods);
+    search.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+  }
+
   dialog.addEventListener('click', (e) => {
-    const { color: chosen } = e.target.dataset;
-    if (chosen) { form.color.value = chosen; mark(); }
-    if ('remove' in e.target.dataset) {
-      upsert('categories', { id: existing.id, name: existing.name, color: existing.color, removed: true });
+    const data = e.target.closest('button')?.dataset ?? {};
+    if (data.color) { form.color.value = data.color; mark(); }
+    if (data.member) { chosen.has(data.member) ? chosen.delete(data.member) : chosen.add(data.member); drawFoods(); }
+    if (data.uncreate) { created.delete(data.uncreate); drawFoods(); }
+    if ('create' in data) { created.set(foodKey(search.value), search.value.trim()); search.value = ''; drawFoods(); }
+    if ('remove' in data) {
+      const { id, name, color: old } = existing;
+      upsert('categories', { id, name, color: old, removed: true });
       dialog.close();
-      toast(`« ${existing.name} » supprimée`, { Annuler: () => { upsert('categories', { id: existing.id, name: existing.name, color: existing.color, removed: false }); refresh(); } });
       done();
+      toast(`« ${name} » supprimée`, { Annuler: () => { upsert('categories', { id, name, color: old, removed: false }); refresh(); } });
     }
   });
   form.addEventListener('submit', (e) => {
@@ -58,6 +90,10 @@ export function categorySheet(existing, done = refresh) {
     if (!name) return;
     const item = { id: existing?.id ?? `perso-${newId()}`, name, color: form.color.value, removed: false };
     upsert('categories', item);
+    const changed = foods.filter((f) => chosen.has(f.id) !== members.has(f.id))
+      .map((f) => ({ name: f.name, cats: chosen.has(f.id) ? [...f.cats, item.id] : f.cats.filter((c) => c !== item.id) }));
+    const added = [...created.values()].map((n) => ({ name: n, cats: [item.id] }));
+    if (changed.length + added.length) saveFoods([...changed, ...added]);
     dialog.close();
     done(item);
   });
@@ -65,10 +101,10 @@ export function categorySheet(existing, done = refresh) {
 
 /**
  * Fiche d'un aliment : effet possible, bilan personnel et classement.
- * @param {string} name nom de l'aliment, connu ou non
+ * @param {string} name nom de l'aliment, connu ou non ; vide pour en ajouter un
  * @param {(newName: string) => void} [saved] appelée après l'enregistrement du classement
  */
-export function foodSheet(name, saved = refresh) {
+export function foodSheet(name = '', saved = refresh) {
   const food = foodsOf(name)[0];
   const chosen = new Set(food?.cats);
   const past = food && analysis().pairs.find((p) => p.kind === 'food' && p.id === food.id && p.symptom === 'any');
@@ -77,9 +113,9 @@ export function foodSheet(name, saved = refresh) {
     ? `<h2>${dot(food)} ${esc(cap(food.label))}</h2><p>${esc(effectOf(food))}</p>
       ${food.cats.length ? `<ul class="effects">${food.cats.map((c) => category(c)).map((c) => `<li><span class="dot" style="background:${c.color}"></span><span><strong>${esc(c.name)}</strong>${c.effect ? `<small>${esc(nb(c.effect))}</small>` : ''}</span></li>`).join('')}</ul>` : ''}
       ${past ? `<p class="note">Chez toi : noté ${past.n} fois, suivi d'un symptôme ${past.hits} fois.</p>` : ''}`
-    : `<h2>C'est quoi, « ${esc(name)} » ?</h2><p>Dis-moi ce qu'il y a dedans et je m'en souviendrai pour toujours.</p>`}
+    : `<h2>${name ? `C'est quoi, « ${esc(name)} » ?` : 'Nouvel aliment'}</h2><p>Dis-moi ce qu'il y a dedans et je m'en souviendrai pour toujours.</p>`}
     <details ${food ? '' : 'open'}><summary>${food ? 'Changer ses couleurs' : 'Ses catégories'}</summary><form class="stack">
-      ${food ? '' : `<label>Nom<input name="name" maxlength="80" required value="${esc(name)}" autocomplete="off"></label>`}
+      ${food ? '' : `<label>Nom<input name="name" maxlength="80" required value="${esc(name)}" placeholder="Ex. Gâteau de mamie" autocomplete="off"></label>`}
       <div class="toggles" id="cats"></div>
       <p class="hint">Aucune catégorie choisie : l'aliment sera « neutre ».</p>
       <button class="primary">Enregistrer</button>${own ? '<button type="button" class="danger" data-forget>Oublier mon classement</button>' : ''}</form></details>`);
@@ -91,7 +127,7 @@ export function foodSheet(name, saved = refresh) {
   dialog.addEventListener('click', (e) => {
     const cat = e.target.closest('[data-cat]')?.dataset.cat;
     if (cat) { chosen.has(cat) ? chosen.delete(cat) : chosen.add(cat); draw(); }
-    if (e.target.closest('[data-new-cat]')) categorySheet(null, (c) => { if (c) chosen.add(c.id); draw(); });
+    if (e.target.closest('[data-new-cat]')) categorySheet(null, (c) => { if (c) chosen.add(c.id); draw(); }, false);
     if (e.target.closest('[data-forget]')) {
       commit((s) => ({ foods: s.foods.filter((f) => f !== own) }));
       dialog.close();
@@ -102,7 +138,13 @@ export function foodSheet(name, saved = refresh) {
     e.preventDefault();
     const label = food ? food.name : e.target.elements.name.value.trim();
     if (!foodKey(label)) return;
-    commit((s) => ({ foods: [...s.foods.filter((f) => foodKey(f.name) !== foodKey(label)), { name: label, cats: [...chosen], tip: '' }] }));
+    if (!food && foodIndex().byKey.has(foodKey(label))) { // déjà connu : on garde son classement
+      dialog.close();
+      if (name) saved(label); else foodSheet(label, saved);
+      toast(`Je connais déjà « ${label} » !`);
+      return;
+    }
+    saveFoods([{ name: label, cats: [...chosen] }]);
     dialog.close();
     saved(food ? name : label);
   });

@@ -5,7 +5,15 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt
 export const nb = (s) => s.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const plural = (n, word) => `${n} ${word}${n > 1 && !/[sx]$/.test(word) ? 's' : ''}`;
-export const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const recent = [];
+/** Choisit au hasard, en évitant les phrases dites récemment. */
+export function pick(list) {
+  const fresh = list.filter((x) => !recent.includes(x));
+  const choice = (fresh.length ? fresh : list)[Math.floor(Math.random() * (fresh.length || list.length))];
+  if (typeof choice === 'string' && choice.length > 12) recent.push(choice);
+  if (recent.length > 25) recent.shift();
+  return choice;
+}
 
 const two = (n) => String(n).padStart(2, '0');
 export const time = (ms) => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -72,10 +80,10 @@ export function tooltip(anchor, html) {
 export const closeTooltip = () => { tip?.remove(); tip = null; };
 addEventListener('scroll', closeTooltip, { passive: true, capture: true });
 
-/** Partage un fichier (Fichiers, Mail, AirDrop…) ou le télécharge. Renvoie faux si l'utilisatrice annule. */
+/** Sur téléphone, partage un fichier (Fichiers, Mail, AirDrop…) ; sur ordinateur, le télécharge. Renvoie faux si l'utilisatrice annule. */
 export async function shareFile(content, name, type) {
   const file = new File([content], name, { type });
-  if (navigator.canShare?.({ files: [file] })) {
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: name });
       return true;
