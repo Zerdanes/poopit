@@ -57,9 +57,7 @@ const bubble = walker.querySelector('.bubble');
 const button = walker.querySelector('button');
 
 let onPoke = () => {};
-let x = null; // distance au bord gauche ; `y` : hauteur au-dessus du bas de l'écran
-let y = 0;
-let parked = false; // posée au doigt : elle y reste jusqu'à la page suivante
+let x = null; // distance au bord gauche ; elle reste toujours au ras du bas
 let bubbleTimer;
 let walkTimer;
 
@@ -67,11 +65,10 @@ const floating = () => dock.classList.contains('floating');
 const within = (v, min, max) => Math.max(min, Math.min(v, max));
 const clampX = (v) => within(v, EDGE, innerWidth - SIZE - EDGE);
 
-function moveTo(newX, newY, seconds = 0) {
+function moveTo(newX, seconds = 0) {
   x = newX;
-  y = newY;
   walker.style.transition = seconds ? `transform ${seconds}s linear` : 'none';
-  walker.style.transform = `translate(${x}px, ${-y}px)`;
+  walker.style.transform = `translateX(${x}px)`;
 }
 
 /** S'arrête là où elle se trouve, même au milieu d'une balade. */
@@ -79,7 +76,7 @@ function halt() {
   clearTimeout(walkTimer);
   if (!walker.classList.contains('walking')) return;
   walker.classList.remove('walking');
-  moveTo(walker.getBoundingClientRect().left, y);
+  moveTo(walker.getBoundingClientRect().left);
 }
 
 const lookTo = (right) => button.classList.toggle('right', right);
@@ -91,7 +88,7 @@ function planWalk(delay = 5000 + Math.random() * 8000) {
 
 function walk() {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!floating() || parked || calm) return;
+  if (!floating() || calm) return;
   if (document.hidden || !bubble.hidden || document.querySelector('dialog')) { planWalk(); return; }
   const roomLeft = x - EDGE;
   const roomRight = innerWidth - SIZE - EDGE - x;
@@ -101,17 +98,16 @@ function walk() {
   const seconds = Math.abs(target - x) / SPEED;
   lookTo(right);
   walker.classList.add('walking');
-  moveTo(target, y, seconds);
+  moveTo(target, seconds);
   walkTimer = setTimeout(() => { walker.classList.remove('walking'); planWalk(); }, seconds * 1000);
 }
 
-/** Centre la bulle sur la goose sans sortir de l'écran ; en dessous s'il n'y a pas la place au-dessus. */
+/** Centre la bulle au-dessus de la goose sans sortir de l'écran. */
 function placeBubble() {
   if (bubble.hidden || !floating()) return;
   const left = within(x + SIZE / 2 - bubble.offsetWidth / 2, 10, innerWidth - bubble.offsetWidth - 10);
   bubble.style.left = `${left - x}px`;
   bubble.style.setProperty('--tail', `${x + SIZE / 2 - left}px`);
-  bubble.classList.toggle('under', button.getBoundingClientRect().top - bubble.offsetHeight < 64);
 }
 
 /** Installe la goose dans l'emplacement prévu par la page, sinon en bas de l'écran. */
@@ -126,8 +122,7 @@ export function placeGoose(slot, poke, arriving) {
     walker.style.transform = 'none';
   } else if (arriving || walker.style.transform === 'none') {
     halt();
-    parked = false;
-    moveTo(clampX(x ?? innerWidth), 0);
+    moveTo(clampX(x ?? innerWidth));
     planWalk();
   }
 }
@@ -154,28 +149,27 @@ export function say(text, mood = 'normal') {
   }, Math.max(4500, text.length * 70));
 }
 
-// Déplacement au doigt
+// Déplacement au doigt, de gauche à droite seulement
 let drag = null;
 let dragged = false;
 button.addEventListener('pointerdown', (e) => {
   dragged = false;
   if (!floating()) return;
   halt();
-  drag = { startX: e.clientX, startY: e.clientY, lastX: e.clientX, x, y };
+  drag = { startX: e.clientX, lastX: e.clientX, x };
   button.setPointerCapture(e.pointerId);
 });
 button.addEventListener('pointermove', (e) => {
   if (!drag) return;
   const dx = e.clientX - drag.startX;
-  const dy = e.clientY - drag.startY;
-  if (!dragged && Math.hypot(dx, dy) < 7) return;
+  if (!dragged && Math.abs(dx) < 7) return;
   dragged = true;
   walker.classList.add('held');
   if (Math.abs(e.clientX - drag.lastX) > 4) {
     lookTo(e.clientX > drag.lastX);
     drag.lastX = e.clientX;
   }
-  moveTo(clampX(drag.x + dx), within(drag.y - dy, 0, innerHeight - 190));
+  moveTo(clampX(drag.x + dx));
   placeBubble();
 });
 for (const end of ['pointerup', 'pointercancel']) {
@@ -183,14 +177,14 @@ for (const end of ['pointerup', 'pointercancel']) {
     if (!drag) return;
     drag = null;
     walker.classList.remove('held');
-    if (dragged) parked = true; else planWalk();
+    planWalk();
   });
 }
 button.addEventListener('click', () => { if (dragged) dragged = false; else onPoke(); });
 addEventListener('resize', () => {
   if (!floating()) return;
   halt();
-  moveTo(clampX(x), y);
+  moveTo(clampX(x));
   placeBubble();
   planWalk();
 });
